@@ -1,0 +1,168 @@
+version: v0.4
+project:
+  name: Count-free 8-moment identifiability, zero-truncated 24-moment identifiability, fixed-n complex pole structure, and complete constant-ratio swap classification for unplaced fossil archives
+  description: >-
+    The compared statement uses only Mathlib definitions, zero custom
+    definitions, zero custom interface structures, and zero custom axioms, and
+    its proof uses zero custom axioms and imports only Mathlib together with
+    the unconditional UnplacedFossils proof modules
+    (CountFreeAndZeroTruncated and FixedNAndSwap, backed by Defs.Core, with
+    zero conditional interfaces). Lean proves four unconditional main theorems
+    of Sections 4-5 of Unplaced Fossils Recover Ancient Speciation and
+    Extinction Without Family Trees: (1) count-free geometric-Negative-Binomial
+    MGF HasSum, 5-exponential reciprocal, and global 0-8 moment identifiability
+    of (phi, psi, q, B) across all parameter regimes with zero genericity
+    exceptions (Section 4.1, Theorem 2, Eq. (4.1)); (2) zero-truncated
+    24-moment identifiability of (phi, psi, q, B, a) with unknown ascertainment
+    a in (0, 1] (Section 4.2, Theorem 3(a)); (3) fixed-n finite binomial-NB MGF,
+    minimal support limit s^(-1) log M_n(s) -> phi as s -> -infty, exact
+    uncancelled order-(n+1) complex pole lattice
+    s_k = (log(1 + 1/q) + 2*pi*i*k)/psi, and unique (psi, q) recovery
+    (Section 5, Theorem 4(a), Eqs. (5.1)-(5.2)); and (4) complete constant-ratio
+    swap classification at rho = 1 (forward Riccati ODE constancy of lambda/mu
+    and converse invariance preserving X and q with H* = H/c, Section 5,
+    Theorem 4(c)). The underlying continuous-time branching construction
+    (Lemma 2.2), order-1 congruence and separated-pair inversion (Theorem 1),
+    tail recurrence and sparse-safe second differences (Theorem 3(b)-(c)),
+    fixed-n C-family sampling dichotomy (Theorem 4(b)), nonparametric minimax
+    risk bounds (Sections 6-7, Theorems 5-7), and numerical diagnostics
+    (Section 8) remain outside the comparison.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.ST, math.PR, q-bio.PE]
+  msc2020: [62G05, 60J80, 92D15]
+sources:
+- title: "Unplaced Fossils Recover Ancient Speciation and Extinction Without Family Trees"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25189562
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25189562
+  relationship: formalizes
+  note: >-
+    Public v1.03 TeX (main commit 43ff9b875d6b332967cf247161905c5c254b135a;
+    annotated v1.03 tag peels to 40a3d12bdc446120ca0d9ec03ed8612b58e86a85),
+    Section 4.1 (Theorem 2, Eq. (4.1), lines 270-284), Section 4.2
+    (Theorem 3(a), lines 292-294 and 312), and Section 5 (Theorem 4(a) and
+    Eqs. (5.1)-(5.2), lines 326-335; Theorem 4(c), lines 339-343).
+- title: "Extant timetrees are consistent with a myriad of diversification histories"
+  authors: [Stilianos Louca, Matthew W. Pennell]
+  id: 10.1038/s41586-020-2176-1
+  type: paper
+  location: https://doi.org/10.1038/s41586-020-2176-1
+  relationship: background
+  note: Non-identifiability congruence classes for extant-only molecular timetrees.
+- title: "The Fossilized Birth–Death Model Is Identifiable"
+  authors: [Kate Truman, Timothy G. Vaughan, Alex Gavryushkin, Alexandra Gavryushkina]
+  id: 10.1093/sysbio/syae058
+  type: paper
+  location: https://doi.org/10.1093/sysbio/syae058
+  relationship: background
+  note: Nonparametric identifiability of reconstructed FBD trees with placed fossils.
+- title: "Swapping Birth and Death: Symmetries and Transformations in Phylodynamic Models"
+  authors: [Tanja Stadler, Mike Steel]
+  id: 10.1093/sysbio/syz039
+  type: paper
+  location: https://doi.org/10.1093/sysbio/syz039
+  relationship: background
+  note: Birth-death swap symmetry background extended by Theorem 4(c).
+- title: "The fossilized birth–death process for coherent calibration of divergence-time estimates"
+  authors: [Tracy A. Heath, John P. Huelsenbeck, Tanja Stadler]
+  id: 10.1073/pnas.1319091111
+  type: paper
+  location: https://doi.org/10.1073/pnas.1319091111
+  relationship: background
+  note: Foundational fossilized birth-death process model.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+  kernel_replay_script: scripts/kernel_replay.sh
+summary:
+  title: Count-free 8-moment identifiability, zero-truncated 24-moment identifiability, fixed-n complex poles, and constant-ratio swap classification
+  abstract: >-
+    Lean proves the count-free 5-exponential MGF closed form and global 0-8
+    moment identifiability across all parameter regimes with zero genericity
+    exceptions, zero-truncated 24-moment identifiability with unknown
+    ascertainment, fixed-n binomial-Negative-Binomial MGF, minimal support
+    limit, and exact order-(n+1) complex pole locus, and the complete
+    constant-ratio swap classification at complete sampling rho = 1, using zero
+    custom definitions and zero custom axioms.
+status:
+  completeness: partial
+  scope: >-
+    UnplacedFossilsTarget.unplaced_fossils_moment_identifiability_poles_and_swap
+    alone is compared. Zero custom definitions, zero custom interface
+    structures, and zero custom axioms are used. RegistryChallenge imports only
+    Mathlib and contains one intentional comparison placeholder.
+    RegistrySolution imports Mathlib together with the unconditional modules
+    UnplacedFossils.Proofs.CountFreeAndZeroTruncated and
+    UnplacedFossils.Proofs.FixedNAndSwap (backed by UnplacedFossils.Defs.Core),
+    with zero open proofs and zero custom axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    tool_setup: >-
+      Under the author's direction Google Gemini authored, proved, and packaged
+      the standalone UnplacedFossilsTarget formalization and its unconditional
+      UnplacedFossils proof modules. Separate Google Gemini sessions
+      independently reviewed the statement, scope, and package and verified the
+      proofs. No human review is claimed.
+fidelity:
+  divergences: >-
+    The formalization establishes the four unconditional main theorems of
+    Sections 4-5 (Theorem 2 Eq. (4.1), Theorem 3(a), Theorem 4(a) Eqs.
+    (5.1)-(5.2), and Theorem 4(c)) verbatim with zero custom definitions. The
+    underlying continuous-time branching-process construction (Lemma 2.2),
+    order-1 congruence and separated-pair inversion (Theorem 1), tail
+    recurrence and sparse-safe second differences (Theorem 3(b)-(c)), fixed-n
+    C-family sampling dichotomy (Theorem 4(b)), nonparametric minimax risk
+    bounds (Sections 6-7, Theorems 5-7), and numerical diagnostics (Section 8)
+    remain outside the comparison.
+review:
+  status: agent-reviewed
+  reviewers:
+  - Google Gemini
+  notes: >-
+    Independent sessions checked all four parts of
+    UnplacedFossilsTarget.unplaced_fossils_moment_identifiability_poles_and_swap
+    and verified exact scope and printed numbering against public v1.03.
+alignment:
+  namespace: UnplacedFossilsTarget
+  statements:
+  - source: >-
+      (1) Count-free geometric-NB MGF HasSum, 5-exponential reciprocal, and
+      global 0-8 moment identifiability of (phi, psi, q, B) with zero
+      genericity exceptions (Section 4.1, Theorem 2, Eq. (4.1)). (2)
+      Zero-truncated 24-moment identifiability of (phi, psi, q, B, a) with
+      unknown ascertainment a in (0, 1] (Section 4.2, Theorem 3(a)). (3)
+      Fixed-n binomial-NB MGF, minimal support limit phi, exact order-(n+1)
+      complex poles s_k = (log(1+1/q) + 2*pi*i*k)/psi with non-vanishing
+      numerator and simple derivative, and unique (psi, q) recovery (Section 5,
+      Theorem 4(a), Eqs. (5.1)-(5.2)). (4) Complete constant-ratio swap
+      classification at rho = 1: forward Riccati ODE constancy of lambda/mu and
+      converse exact invariance of X and q with H* = H/c (Section 5,
+      Theorem 4(c)).
+    lean: UnplacedFossilsTarget.unplaced_fossils_moment_identifiability_poles_and_swap
+    module: RegistryChallenge
+    status: proved

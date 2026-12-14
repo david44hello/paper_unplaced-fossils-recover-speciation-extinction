@@ -1,0 +1,23 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+module
+
+import UnplacedFossils
+import RegistrySolution
+
+#check @UnplacedFossilsTarget.unplaced_fossils_moment_identifiability_poles_and_swap
+#print axioms UnplacedFossilsTarget.unplaced_fossils_moment_identifiability_poles_and_swap
+
+#check @UnplacedFossils.thm_2_countfree_mgf_and_identifiability_proved
+#print axioms UnplacedFossils.thm_2_countfree_mgf_and_identifiability_proved
+
+#check @UnplacedFossils.thm_3_a_zero_truncated_24moment_identifiability_proved
+#print axioms UnplacedFossils.thm_3_a_zero_truncated_24moment_identifiability_proved
+
+#check @UnplacedFossils.thm_4_a_fixed_n_mgf_and_support_limit_proved
+#print axioms UnplacedFossils.thm_4_a_fixed_n_mgf_and_support_limit_proved
+
+#check @UnplacedFossils.thm_4_a_complex_poles_and_parameter_recovery_proved
+#print axioms UnplacedFossils.thm_4_a_complex_poles_and_parameter_recovery_proved
+
+#check @UnplacedFossils.thm_4_c_constant_ratio_swap_iff_proved
+#print axioms UnplacedFossils.thm_4_c_constant_ratio_swap_iff_proved

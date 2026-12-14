@@ -1,32 +1,16 @@
-# Unplaced Fossils Recover Ancient Speciation and Extinction Without Family Trees
+# Count-free 8-moment identifiability, zero-truncated 24-moment identifiability, fixed-`n` complex pole structure, and complete constant-ratio swap classification for unplaced fossil archives
 
-**Author:** Dave Goel (ORCID: 0009-0008-7568-1943)  
-**Version:** `v1.03` (December 14, 2026)  
-**Zenodo Concept DOI:** https://doi.org/10.5281/zenodo.25189562  
-**Hexagon:** https://hexagonmath.org/2612.02027
+The compared statement uses only Mathlib definitions, zero custom definitions, zero custom interface structures, and zero custom axioms, and its proof uses zero custom axioms and imports only Mathlib together with the unconditional `UnplacedFossils` proof modules. Lean proves the count-free 5-exponential MGF closed form and global `0–8` moment identifiability with zero genericity exceptions (§4.1, Theorem 2, Eq. (4.1)), zero-truncated `24`-moment identifiability with unknown ascertainment (§4.2, Theorem 3(a)), the fixed-`n` binomial–Negative-Binomial MGF, minimal support limit `φ`, and exact uncancelled order-`(n + 1)` complex pole lattice (§5, Theorem 4(a), Eqs. (5.1)–(5.2)), and the complete constant-ratio swap classification at complete living sampling `ρ = 1` (§5, Theorem 4(c)), formalizing the four core unconditional identifiability and classification theorems of [*Unplaced Fossils Recover Ancient Speciation and Extinction Without Family Trees*](https://doi.org/10.5281/zenodo.25189562).
 
-## Abstract
+| Component | Verified result |
+|---|---|
+| Count-free 5-exponential MGF & global `0–8` moment identifiability (§4.1, Theorem 2, Eq. (4.1), lines 270–284) | Proves the geometric–Negative-Binomial `HasSum` to `M(s) = (1 - B) e^{φ s} / [D_t(s)(D_t(s) - B e^{φ s})]` and its 5-exponential reciprocal `M(s)⁻¹`, and proves global uniqueness of `(φ, ψ, q, B)` from `iteratedDeriv k M 0` (`0 ≤ k ≤ 8`) across all parameter regimes (`φ > ψ` including `φ = 2 ψ` and `q² = B(1 + q)`, `ψ > φ`, and `φ = ψ`) with zero genericity exceptions. |
+| Zero-truncated `24`-moment identifiability (§4.2, Theorem 3(a), lines 292–294, 312) | Proves that matching the first `24` positive-order zero-truncated moments `iteratedDeriv k M 0 / a` (`1 ≤ k ≤ 24`) uniquely identifies all five parameters `(φ, ψ, q, B, a)` with unknown ascertainment `a ∈ (0, 1]`. |
+| Fixed-`n` MGF, minimal support limit, & order-`(n + 1)` complex poles (§5, Theorem 4(a), Eqs. (5.1)–(5.2), lines 326–335) | Proves the finite binomial–NB sum for `M_n(s)`, minimal support limit `s⁻¹ log M_n(s) → φ` (`s → -∞`), exact complex zero locus `s_k = (log(1 + 1/q) + 2 π i k) / ψ` with non-vanishing numerator `X^{n - 1} e^{n φ s} ≠ 0` and simple nonzero derivative `-ψ(1 + q) ≠ 0`, and unique `(ψ, q)` recovery. |
+| Complete constant-ratio swap classification at `ρ = 1` (§5, Theorem 4(c), lines 339–343) | Proves forward Riccati ODE rigidity (preserving `λ(1 - p) = μ(1 - p*)` under `λ ↔ μ` forces `λ / μ` constant on `(0, R)`) and exact converse invariance (`λ = c μ` yields `p* = 1 - c(1 - p)`, `H* = H / c`, `C* = C / c`, and identical `X` and `q`). |
 
-Living timetrees alone cannot uniquely identify past speciation and extinction rates (Louca and Pennell, 2020), while prior identifiability proofs require reconstructed phylogenies with placed fossils or sequence-inferred hidden births. We prove that under survival-selected founder cohorts of common origin age $R$, phylogenetic trees, node ages, and fossil placements are unnecessary for nonparametric identification of continuous time-varying speciation $\lambda(t)$, extinction $\mu(t)$, living sampling $\rho \in (0, 1]$, and two potentially unequal fossil recording curves $\phi(t), \psi(t)$. First-moment fossil intensities fail across infinite-dimensional congruence classes, whereas separated fossil pairs with a single living-richness bit ($N = 1$ vs. $N > 1$) constructively recover all parameters without third moments. Discarding $N$ entirely—or omitting zero-fossil founders ($F > 0$)—remains identifying, while fixed $N = n$ leaves a one-parameter family that collapses to uniqueness if and only if known $\rho < 1$. Statistically, pointwise minimax risk is $\Theta(m^{-s/(2s+3)})$ at fixed coverage and $\Theta(\min\{1, (m\varepsilon^2)^{-s/(2s+3)}\})$ under sparse recording—holding for extinction even given the full living tree.
+[Statement](lean/RegistryChallenge.lean) · [Proof](lean/RegistrySolution.lean) · [Guide](lean/WHAT_TO_READ.md) · [How to verify](lean/README.md)
 
-## Files
+The sole comparison covers `UnplacedFossilsTarget.unplaced_fossils_moment_identifiability_poles_and_swap` (Sections 4–5 of the [public `v1.03` TeX](https://github.com/david44hello/paper_unplaced-fossils-recover-speciation-extinction/blob/43ff9b875d6b332967cf247161905c5c254b135a/no_tree_fossil_S027_v1.03.tex), lines 270–343; sole parent `main` `43ff9b875d6b332967cf247161905c5c254b135a`, distinct from annotated `v1.03` peeling to `40a3d12bdc446120ca0d9ec03ed8612b58e86a85`). The underlying continuous-time branching-process construction (Lemma 2.2), order-1 congruence and separated-pair inversion (Theorem 1), tail recurrence and sparse-safe second differences (Theorem 3(b)–(c)), fixed-`n` `C`-family sampling dichotomy (Theorem 4(b)), nonparametric minimax risk bounds (Sections 6–7, Theorems 5–7), and numerical diagnostics (Section 8) remain outside it. The [claim map](lean/CLAIM_MAP.tsv) indexes the compared theorem together with its 5 unconditional component declarations in `UnplacedFossils`.
 
-- `no_tree_fossil_S027_v1.03_1cbda540.pdf` — Preprint PDF (`29` pages, `v1.03`)
-- `no_tree_fossil_S027_v1.03.tex` — LaTeX source (`v1.03`)
-- `figures/` — Standalone vector PDF figures (`fig1_identifiability_landscape_s027.pdf`, `fig2_sparse_gpu_scaling_s027.pdf`, `fig3_minimax_and_truncation_s027.pdf`)
-- `no-tree-fossil-replay-v1.tar.gz` — Self-contained reproducibility archive (`12` verified files + `SHA256SUMS`)
-- `no_tree_fossil_replay/` — Unpacked analytical verification and branching-simulation suite (`verify_all.py`, Modules 1–6, GPU sparse scaling script, numerical summaries, and `SHA256SUMS`)
-
-## Reproducing the Verifications
-
-```bash
-cd no_tree_fossil_replay
-sha256sum -c SHA256SUMS
-python3 -B verify_all.py
-```
-
-See `no_tree_fossil_replay/README.md` for full verification details and GPU simulation reproduction.
-
-## Rights
-
-All rights reserved.
+Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
