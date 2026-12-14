@@ -2,8 +2,8 @@
 
 **Author:** Dave Goel (ORCID: 0009-0008-7568-1943)  
 **Version:** `v1.03` (December 14, 2026)  
-**Zenodo Concept DOI:** *(updating upon Zenodo publication)*  
-**Hexagon:** *(updating upon Hexagon submission)*
+**Zenodo Concept DOI:** https://doi.org/10.5281/zenodo.25189562  
+**Hexagon:** https://hexagonmath.org/2612.02027
 
 ## Abstract
 
