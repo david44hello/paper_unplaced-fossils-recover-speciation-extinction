@@ -1,23 +1,37 @@
 # Unplaced Fossils Recover Ancient Speciation and Extinction Without Family Trees
 
-**Author:** Dave Goel (ORCID: 0009-0008-7568-1943)  
-**Version:** `v1.03` (December 14, 2026)  
-**Zenodo Concept DOI:** https://doi.org/10.5281/zenodo.25189562  
-**Hexagon:** https://hexagonmath.org/2612.02027
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** `v3` (2026-12-23)  
+**Preprint:** [Zenodo DOI 10.5281/zenodo.25189562](https://doi.org/10.5281/zenodo.25189562) | [Hexagon 2612.02027](https://hexagonmath.org/2612.02027)
 
-## Abstract
+## Summary
 
-Living timetrees alone cannot uniquely identify past speciation and extinction rates (Louca and Pennell, 2020), while prior identifiability proofs require reconstructed phylogenies with placed fossils or sequence-inferred hidden births. We prove that under survival-selected founder cohorts of common origin age $R$, phylogenetic trees, node ages, and fossil placements are unnecessary for nonparametric identification of continuous time-varying speciation $\lambda(t)$, extinction $\mu(t)$, living sampling $\rho \in (0, 1]$, and two potentially unequal fossil recording curves $\phi(t), \psi(t)$. First-moment fossil intensities fail across infinite-dimensional congruence classes, whereas separated fossil pairs with a single living-richness bit ($N = 1$ vs. $N > 1$) constructively recover all parameters without third moments. Discarding $N$ entirely—or omitting zero-fossil founders ($F > 0$)—remains identifying, while fixed $N = n$ leaves a one-parameter family that collapses to uniqueness if and only if known $\rho < 1$. Statistically, pointwise minimax risk is $\Theta(m^{-s/(2s+3)})$ at fixed coverage and $\Theta(\min\{1, (m\varepsilon^2)^{-s/(2s+3)}\})$ under sparse recording—holding for extinction even given the full living tree.
+Timetrees of living species cannot by themselves determine past speciation and extinction rates (Louca and Pennell, 2020). Earlier nonparametric identifiability theorems add placed fossils, or hidden births inferred from sequences, to a reconstructed phylogeny. We prove that fossil dates suffice, without any tree. From independent surviving founders of a common age we recover arbitrary positive continuous speciation and extinction rates, the living sampling fraction, and two possibly unequal fossil recording curves. First moments are not enough, but pairs of fossils at separated ages are, together with one bit per founder: whether it has more than one sampled living species. The rates stay identifiable without this bit, and also when founders without fossils are missing. If the number of sampled living species is held fixed, a one-parameter ambiguity remains, and it disappears if and only if the sampling fraction is known and less than one. We also determine the minimax rates of estimation at fixed coverage and under sparse recording.
 
-## Files
+## Repository Contents
 
-- `no_tree_fossil_S027_v1.03_1cbda540.pdf` — Preprint PDF (`29` pages, `v1.03`)
-- `no_tree_fossil_S027_v1.03.tex` — LaTeX source (`v1.03`)
-- `figures/` — Standalone vector PDF figures (`fig1_identifiability_landscape_s027.pdf`, `fig2_sparse_gpu_scaling_s027.pdf`, `fig3_minimax_and_truncation_s027.pdf`)
-- `no-tree-fossil-replay-v1.tar.gz` — Self-contained reproducibility archive (`12` verified files + `SHA256SUMS`)
-- `no_tree_fossil_replay/` — Unpacked analytical verification and branching-simulation suite (`verify_all.py`, Modules 1–6, GPU sparse scaling script, numerical summaries, and `SHA256SUMS`)
+- `unplaced_fossils_recover_speciation_extinction_v3.pdf` — Manuscript (`v3`, 36 pages; MD5 `137c3a8d94e45704fcd684c5b5e07598`)
+- `unplaced_fossils_recover_speciation_extinction_v3.tex` — Public LaTeX source (MD5 `a508571fa545f94f2f7cb365b655eaba`)
+- `figures/` — Manuscript figures (`fig1_living_trees_vs_fossil_dates_s027.pdf`, `fig2_sparse_gpu_scaling_s027_v3.pdf`, `fig3_minimax_and_truncation_s027_v3.pdf`)
+- `lean/` — Formal Lean 4 verification companion (byte-identical to the tagged Lean tree at [`tree/v2.01/lean`](https://github.com/david44hello/paper_unplaced-fossils-recover-speciation-extinction/tree/v2.01/lean))
+- `no_tree_fossil_replay/` and `no-tree-fossil-replay-v1.tar.gz` — Reproducible numerical verification and GPU simulation archive
+- `CITATION.cff`, `LICENSE`, `LICENSE-APACHE`, `NOTICE`, `SHA256SUMS` — Metadata, dual-scope licensing, and checksums
 
-## Reproducing the Verifications
+## Formal Verification (`lean/`)
+
+The following statements from Sections 4–5 of the manuscript are formalized in Lean 4 using only Mathlib definitions:
+
+| Component | Formalized scope |
+|---|---|
+| Count-free 5-exponential MGF and global 0–8 moment identifiability (§4.1, Theorem 2, Eq. (4.1)) | Geometric–Negative-Binomial `HasSum` to `M(s)` and its 5-exponential reciprocal, plus global uniqueness of $(\phi, \psi, q, B)$ from derivatives of order $0 \le k \le 8$ at $0$ across all parameter regimes with zero genericity exceptions. |
+| Zero-truncated 24-moment identifiability (§4.2, Theorem 3(a)) | Uniqueness of all five parameters $(\phi, \psi, q, B, a)$ with unknown ascertainment $a \in (0, 1]$ from the first 24 positive-order zero-truncated moments. |
+| Fixed $n$ MGF, minimal support limit, and order $(n+1)$ complex poles (§5, Theorem 4(a), Eqs. (5.1)–(5.2)) | Finite binomial–NB sum for $`M_n(s)`$, minimal support limit $`s^{-1}\log M_n(s) \to \phi`$ ($s \to -\infty$), exact complex pole lattice, and unique $(\psi, q)$ recovery. |
+| Two steps of the constant-ratio swap result at $\rho = 1$ (§5, Theorem 4(c)) | If the swap preserves the hidden-daughter rate $\lambda(1 - p)$, then $\lambda / \mu$ is constant on $(0, R)$. If $\lambda / \mu$ is constant, then the swap preserves $X$ and $q$; the positivity of the swapped survival probability and the differential equations and bounds $H, H^* < 1$ are hypotheses. The step from equal occurrence laws to equal hidden-daughter rates is not formalized. |
+
+- Key files: [Statement](lean/RegistryChallenge.lean) · [Proof](lean/RegistrySolution.lean) · [Guide](lean/WHAT_TO_READ.md) · [Claim Map](lean/CLAIM_MAP.tsv) · [How to verify](lean/README.md)
+- The standalone comparison covers `UnplacedFossilsTarget.unplaced_fossils_moment_identifiability_poles_and_swap` (Sections 4–5) together with its 5 unconditional component declarations indexed in `lean/CLAIM_MAP.tsv`. The underlying continuous-time branching-process construction (Lemma 2.2), order-1 congruence and separated-pair inversion (Theorem 1), tail recurrence and sparse-safe second differences (Theorem 3(b)–(c)), fixed $n$ $C$-family sampling dichotomy (Theorem 4(b)), nonparametric minimax risk bounds (Sections 6–7, Theorems 5–7), and numerical diagnostics (Section 8) remain outside Lean.
+
+## Numerical Replay
 
 ```bash
 cd no_tree_fossil_replay
@@ -27,6 +41,7 @@ python3 -B verify_all.py
 
 See `no_tree_fossil_replay/README.md` for full verification details and GPU simulation reproduction.
 
-## Rights
+## Rights and Licensing
 
-All rights reserved.
+- Manuscript (`unplaced_fossils_recover_speciation_extinction_v3.{pdf,tex}`, `figures/`): Copyright © Dave Goel 2026–now. All rights reserved.
+- Formal verification code (`lean/`): Copyright © Dave Goel 2026–now. Licensed under the Apache License, Version 2.0 (see `LICENSE` and `LICENSE-APACHE`).

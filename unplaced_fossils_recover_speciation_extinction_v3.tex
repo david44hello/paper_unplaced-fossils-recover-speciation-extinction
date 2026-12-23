@@ -1,0 +1,904 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1.0in,bottom=1.2in,footskip=0.3in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdftitle={Unplaced Fossils Recover Ancient Speciation and Extinction Without Family Trees},
+  pdfauthor={Dave Goel}
+}
+
+\setlist{nosep,leftmargin=1.6em}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\dimen\footins=9.2in
+
+\title{\Large\bfseries Unplaced Fossils Recover Ancient Speciation and Extinction Without Family Trees}
+\author{Dave Goel}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{center}
+\vspace{-1.1\baselineskip}
+\footnotesize \href{https://doi.org/10.5281/zenodo.25189563}{December 14, 2026, 11:32 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/GKYFG.BKMXN}{mathpreprints.org/GKYFG.BKMXN}
+\end{center}
+
+\begin{abstract}
+Timetrees of living species cannot by themselves determine past speciation and extinction rates (Louca and Pennell~\cite{LP20}). Earlier nonparametric identifiability theorems add placed fossils, or hidden births inferred from sequences, to a reconstructed phylogeny. We prove that fossil dates suffice, without any tree. From independent surviving founders of a common age we recover arbitrary positive continuous speciation and extinction rates, the living sampling fraction, and two possibly unequal fossil recording curves. First moments are not enough, but pairs of fossils at separated ages are, together with one bit per founder: whether it has more than one sampled living species. The rates stay identifiable without this bit, and also when founders without fossils are missing. If the number of sampled living species is held fixed, a one-parameter ambiguity remains, and it disappears if and only if the sampling fraction is known and less than one. We also determine the minimax rates of estimation at fixed coverage and under sparse recording.\footnotemark[2]
+\end{abstract}
+{\renewcommand{\footnotesize}{\scriptsize}\footnotetext[1]{\raggedright Public chronology (UTC):
+\begin{itemize}[leftmargin=1.05em,topsep=0.2pt,itemsep=0.1pt,parsep=0pt,partopsep=0pt]
+\item \textbf{2026-12-14, 11:32 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25189563}{doi:10.5281/zenodo.25189563} (latest \href{https://doi.org/10.5281/zenodo.25189562}{25189562}) $\cdot$ \href{https://github.com/david44hello/paper_unplaced-fossils-recover-speciation-extinction/tree/v1.03}{GitHub v1.03} $\cdot$ \href{https://hexagonmath.org/2612.02027}{Hexagon 2612.02027}
+\item \textbf{2026-12-17, 20:56 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25344584}{doi:10.5281/zenodo.25344584}
+\item \textbf{\detokenize{2026-12-23, 01:33} UTC} --- v3: \detokenize{doi:10.5281/zenodo.25548472} $\cdot$ \href{https://github.com/david44hello/paper_unplaced-fossils-recover-speciation-extinction/tree/v3}{GitHub v3}
+\end{itemize}}}
+{\renewcommand{\footnotesize}{\scriptsize}\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_unplaced-fossils-recover-speciation-extinction/tree/v2.01/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). The statements verified in Lean are the closed form (4.1) and the identification of $(\phi, \psi, q, B)$ from moments of orders $0$ through $8$ in Theorem~2, the identification from the first $24$ zero-truncated moments in Theorem~3(a), the fixed-$n$ moment generating function (5.1), its support limit, its poles (5.2) and the recovery of $(\psi, q)$ in Theorem~4(a), and two steps of Theorem~4(c): if the swap preserves the hidden-daughter rate $\lambda(1 - p)$, then $\lambda/\mu$ is constant, and if $\lambda/\mu$ is constant, then the swap preserves $X$ and $q$, where Lean takes as hypotheses that the swapped survival probability $p^*$ is positive and that $H$ and its swapped version $H^*$ solve their differential equations and stay below $1$. The step from equal occurrence laws to equal hidden-daughter rates in Theorem~4(c), the remaining parts of Theorems~2--4, the branching-process results of Section~2 (including Lemma~2.2), Theorem~1, the minimax bounds of Theorems~5--7 and the numerical checks of Section~8 are not formalized.}}
+
+\section{Introduction}\label{sec:intro}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.97\textwidth]{figures/fig1_living_trees_vs_fossil_dates_s027.pdf}
+\caption{\textbf{What living trees leave open, and what fossil dates give back.} One worked example, with time running from left to right.
+\textbf{(a)}~We see only trees of living species. The five pairs of a speciation rate and an extinction rate all give the same law of these trees, so no number of trees can tell them apart (Louca and Pennell~\cite{LP20}). The rates are known to be identifiable if fossils can be placed on a reconstructed tree~\cite{Tru25}, or if hidden births can be inferred from sequences~\cite{DS26}.
+\textbf{(b)}~We see the dates of the fossils of each founder, and whether the founder has one or several sampled living species, but no tree. With enough founders only one pair of rates fits (green), and the other pairs from (a) are ruled out (dashed). The circles are computed from the exact means and covariances of the fossil counts and from $C = \mathbb{P}(N > 1 \mid N > 0)$, by the formulas of Theorem~1(c) and (2.1). The tree and the few fossil dates on the left are simulated examples; they alone would not determine the rates.}
+\label{fig:landscape}
+\end{figure}
+
+How fast did species arise and die out in the distant past? Both the tree of life and the fossil record carry information about the speciation rate $\lambda(t)$ and the extinction rate $\mu(t)$, and recovering these two curves is a central problem in paleobiology, evolutionary biology, and phylodynamics. Louca and Pennell~\cite{LP20} proved that timetrees of living species are not enough. Even an infinite sample of perfectly known trees is compatible with infinitely many smooth pairs $(\lambda(t), \mu(t))$, because the law of such a tree depends on the two rates only through a single curve, the pulled speciation rate. Pairs that cannot be distinguished in this way form a \emph{congruence class}.
+
+Later identifiability proofs use additional phylogenetic or molecular structure. Truman et al.~\cite{Tru25} proved that time-varying rates are nonparametrically identifiable from reconstructed fossilized birth--death (FBD) trees with placed fossils and sampled ancestors, under a single fossilization rate $\psi(t)$. Louca et al.~\cite{Lou21} showed that congruence classes return if removal upon sampling is unknown. Dieselhorst and Stadler~\cite{DS26} showed that hidden birth counts along reconstructed branches, inferred from sequence data, break the congruence classes.
+
+In practice, however, the position of a fossil on a tree is often absent, uncertain, or not resolvable from morphology. Several models therefore work with occurrences. The occurrence birth--death process (OBDP; Vaughan et al.~\cite{Vau19}; Andr\'eoletti et al.~\cite{And22}) treats unplaced dated occurrences under piecewise-constant rates alongside a phylogeny, and the occurrence birth--death diffusion (OBDD; Andr\'eoletti et al.~\cite{And25}) adds rates that diffuse and differ between lineages. This line of work builds on Stadler~\cite{Sta10}, Heath et al.~\cite{HHS14}, Stadler et al.~\cite{Sta18}, and MacPherson et al.~\cite{Mac22}, and on the identifiability theorem of Legried and Terhorst~\cite{LT22} for extant trees with piecewise-constant rates.
+
+Lim, Raskin, Li, Huelsenbeck, and Nielsen~\cite{Lim26} corrected an overcounting of topologies in the unresolved FBD process, and they discussed an option without a backbone tree, including an empirical insect case conditioned on extinction. They also proved a swap-invariance theorem, which extends a result of Stadler and Steel~\cite{SS19}: at $\rho = 1$, the rates $\lambda$ and $\mu$ can be exchanged if and only if $\lambda/\mu$ is constant. Beaulieu and O'Meara~\cite{BO26} modeled fossil records that lack sampled ancestors, which is a different distinction from the one we make below between lineages with and without sampled living descendants. Silvestro et al.~\cite{Sil14} and Budd and Mann~\cite{BM18} pointed out the biases that come from incomplete sampling and from survival.
+
+In this paper we ask what unplaced fossil dates can tell us when no tree is given at all. The data are independent founder lineages of a common age $R$, each of which survives in the sense that it has at least one sampled living descendant. We know which founder a fossil belongs to, but not where it sits in the tree of that founder. For each founder we see the dates of its fossils and, in some of our results, the number $N$ of its sampled living species, or only whether $N = 1$ or $N > 1$. We see no tree and no node ages. We study six questions.
+\begin{enumerate}
+\item Do such data identify arbitrary positive continuous rates $\lambda(t)$ and $\mu(t)$, the living sampling probability $\rho \in (0, 1]$, and two possibly unequal recording curves, $\phi(t)$ on lineages with sampled living descendants and $\psi(t)$ on lineages without them?
+\item Which moments are needed? Do the mean fossil intensities, conditioned on richness, suffice, or do we need second moments?
+\item Can we discard the count $N$ once survival is known? What happens if the archive also omits every surviving founder without fossils, so that we see only founders with $F > 0$ finds?
+\item What is the complete equivalence class if we condition on a fixed sample size $N = n \ge 1$, with or without the visible tree, and how does it depend on whether living sampling is incomplete ($\rho < 1$) or complete ($\rho = 1$)?
+\item What is the exact nonparametric minimax rate for estimating $\lambda(t)$ and $\mu(t)$ from $m$ independent comparable surviving founders? How does an estimator that uses only separated pairs and one bit of richness compare with one that uses all dates and the full count $N$?
+\item Suppose that fossil recording is sparse, so that $\phi = \varepsilon \phi_0$ and $\psi = \varepsilon \psi_0$ with $\varepsilon \to 0$. Where is the threshold between consistent estimation and impossibility, both for unequal recording and for an unknown common curve $\phi \equiv \psi$?
+\end{enumerate}
+
+We answer all six questions. Table~\ref{tab:overview} summarizes the results, and Figure~\ref{fig:landscape} shows the central one in an example.
+
+\textbf{Identification.} Means are not enough: two infinite-dimensional families of parameters share every richness-conditioned mean (Theorem~1(a)). Pairs of fossils help because of ancestry: hidden lineages that are alive at an old age have descendants that can leave fossils at younger ages, so the fossil counts at two ages are correlated. Their covariance carries information about hidden births and deaths that the means miss. We show that it is affine in $N$, and that an explicit inversion recovers all four curves and $\rho$ from the means, the separated pairs, and the single bit $N = 1$ versus $N > 1$ (Theorem~1(b) and (c)). If $N$ is discarded, the numbers of fossils in short age intervals still determine the moments of the fossil intensity at each age. The moments through order $8$ identify everything, and the moments through order $24$ do so if founders without fossils are missing as well (Theorems~2 and~3). If we condition on a fixed value $N = n$, exactly a one-parameter family of rates remains (Theorem~4).
+
+\textbf{Estimation.} We first consider fixed coverage, where the recording curves stay bounded away from zero as the number $m$ of founders grows. Suppose that $\lambda$ and $\mu$ have H\"older smoothness $s$, that the recording curves have smoothness $s + 1$, and that all four satisfy uniform upper and lower bounds. Then the minimax expected absolute error for $\lambda$ or $\mu$ at a fixed interior age is of order $m^{-s/(2s+3)}$, and separated pairs with one bit of richness attain this rate (Theorem~5). Under sparse recording the worst-case information comes from pairs of fossils, so $m$ is replaced by the effective sample size $m\varepsilon^2$. Uniformly consistent estimation then requires $m\varepsilon^2 \to \infty$, or $n_{\mathrm{rec}}\varepsilon \to \infty$ if we see only the $n_{\mathrm{rec}}$ founders with at least one find. If the two recording curves are unknown and unrelated, this holds for extinction even if the entire sampled living tree is observed (Theorem~6). Without a tree it holds for both speciation and extinction, even if the two recording curves are equal but unknown (Theorem~7).
+
+\begin{table}[!tbp]
+\centering
+\caption{What was known, and what we prove.}\label{tab:overview}
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}p{0.43\textwidth} @{}}
+\toprule
+\textbf{What is observed} & \textbf{Known before} & \textbf{This paper} \\
+\midrule
+Trees of living species only & Infinitely many pairs of rates fit~\cite{LP20} & --- \\
+Fossils placed on a tree, or hidden births from sequences & Identifiable with a reconstructed tree and a single recording rate~\cite{Tru25,DS26} & If the two recording curves are unknown and unrelated, the sparse minimax error for extinction is of order $\min\{1, (m\varepsilon^2)^{-s/(2s+3)}\}$ even with the full living tree and unplaced fossil dates (Theorem~6) \\
+Unplaced fossils, means only & Open & \textbf{Not identifiable:} two infinite-dimensional families share all means $m_n(t)$ (Theorem~1(a)) \\
+Unplaced fossils in pairs, and whether $N = 1$ or $N > 1$ & Open & \textbf{Identifiable} by explicit formulas, for every $\rho \in (0, 1]$ and for unequal recording curves (Theorem~1(b) and~(c)) \\
+No counts ($N > 0$), or only founders with fossils ($F > 0$) & Open; the bias from survival was studied in~\cite{BM18,Sta18} & \textbf{Identifiable} from moments through order $8$, or $24$ if $F > 0$ (Theorems~2 and~3(a)). With richness in four categories, the share of founders with fossils has explicit formulas (Theorem~3(b) and~(c)) \\
+Fixed number $N = n$ of sampled living species & $\lambda$ and $\mu$ can be exchanged if $\lambda/\mu$ is constant and $\rho = 1$~\cite{SS19,Lim26} & \textbf{Exactly a one-parameter family} remains, even with the visible tree. It reduces to one pair of rates if and only if $\rho < 1$ is known (Theorem~4) \\
+Best possible expected absolute error for $\lambda$ or $\mu$ at a fixed age & Open & Of order $m^{-s/(2s+3)}$ at fixed coverage (Theorem~5). Under sparse recording, of order $\min\{1, (m\varepsilon^2)^{-s/(2s+3)}\}$, or $\min\{1, (n_{\mathrm{rec}}\varepsilon)^{-s/(2s+3)}\}$ if $F > 0$, also with $\phi \equiv \psi$ unknown (Theorems~6 and~7) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Organization.} Section~\ref{sec:model} contains the model and the two lemmas that we use throughout. Sections~\ref{sec:order}--\ref{sec:fixedn} treat identification, and Sections~\ref{sec:minimax} and~\ref{sec:sparse} treat minimax estimation. In Section~\ref{sec:numerics} we report numerical checks, and in Section~\ref{sec:pbdb} we compare our assumptions with real fossil archives. In the main text we prove Theorems~1, 2 and~4 in full and explain the ideas behind the other proofs. The details are in the appendices: Appendix~\ref{app:lemmas} proves the two lemmas and Remark~3.1, Appendix~\ref{app:trunc} proves Theorem~3, Appendix~\ref{app:fixedcov} proves Theorem~5, and Appendix~\ref{app:sparse} proves Theorems~6 and~7. The numerical tables are in Appendix~\ref{app:numerics}, and the data on real archives are in Appendix~\ref{app:pbdb}. Numbered equations in the appendices keep the number of the section to which they belong; for example, (6.2) belongs to Section~\ref{sec:minimax} and stands in Appendix~\ref{app:fixedcov}.
+
+\section{Model, Notation, and Parameterization}\label{sec:model}
+
+\subsection{The Unplaced Birth--Death--Fossil Process}
+
+We measure age $t \in [0, R]$ backward from the present ($t = 0$) to a common founder age $R > 0$, so that chronological time is $x = R - t \in [0, R]$. We write primes for derivatives in age ($\cdot' = d/dt$) and dots for derivatives in chronological time ($\dot{\cdot} = d/dx = -d/dt$).
+
+At age $t = R$ we start with a single ancestor. It evolves as a linear binary birth--death process with independent daughter subtrees, whose speciation rate $\lambda(t)$ and extinction rate $\mu(t)$ per lineage are continuous and strictly positive on $[0, R]$. Each lineage alive at $t = 0$ enters the living sample independently with probability $\rho \in (0, 1]$, and $N$ is the size of this sample. Given the full tree and the living sample, fossils are recorded along all segments of the tree as independent Poisson processes, and a lineage continues after it leaves a fossil. The rates of these processes are strictly positive and continuous:
+\begin{itemize}
+\item $\phi(t)$ on \emph{visible segments}, that is, on lineages at age $t$ with at least one sampled living descendant at $t = 0$, and
+\item $\psi(t)$ on \emph{hidden segments}, that is, on lineages at age $t$ with no sampled living descendant.
+\end{itemize}
+We call $\phi$ and $\psi$ the effective recording rates. They combine preservation, sampling, and documentation, and we do not separate these mechanisms. The equal-rate model $\phi \equiv \psi$ is a special case.
+
+We discard the topology of the tree, the branching ages, the taxon identities, and the attachment of fossils to branches. We keep the assignment of each occurrence to its founder, and the counts. For $S \subseteq [0, R]$, let $F_S$ be the number of fossil finds in $S$, and write $F := F_{[0, R]}$ for the total number of finds of a founder. Unless we say otherwise, we observe independent founders conditioned on survival, $N > 0$, and we keep those without fossils ($F = 0$). The exceptions are the experiments with fixed $N$ and with zero truncation.
+
+The same model applies inside an older tree. Suppose that we cut such a tree at age $R$ and condition on the number of successful founders at the cut, but not on their total sampled size. Given which lineages at the cut are successful, their descendant subtrees are independent, and the subtrees of successful founders have the same conditional law. The surviving founders therefore follow the same product law. Occurrences after the cut, including those on the incoming stem, must be assigned to their founder, but no assignment to subclades is needed.
+
+\subsection{Notation}
+
+Let $p(t) \in (0, 1]$ be the probability that a single lineage alive at age $t$ has at least one sampled living descendant at $t = 0$. If we condition on the first infinitesimal interval, we obtain the backward Riccati equation
+\begin{equation*}
+p'(t) = (\lambda(t) - \mu(t))p(t) - \lambda(t)p(t)^2, \qquad p(0) = \rho.
+\end{equation*}
+For $t \in (0, R]$, both the event that nothing happens and the event of extinction have positive probability, so $p(t) \in (0, 1)$. We define the pulled visible birth rate $b(t) := \lambda(t)p(t)$, the hidden-daughter rate $L(t) := \lambda(t)(1 - p(t))$, the function $H(t) := 1 - \exp\!\left(-\int_0^t b(u)\,du\right)$ with derivative $f(t) := H'(t) = b(t)(1 - H(t))$, and the survival-branching parameter $C := H(R) \in (0, 1)$. We will see that $H/C$ is the distribution function of the visible split ages. The normalized tail functions are
+\begin{gather*}
+X(t) := \frac{C - H(t)}{C}, \qquad g(t) := -X'(t) = \frac{f(t)}{C}, \\
+B(t) := \frac{C - H(t)}{1 - H(t)} = \frac{C X(t)}{1 - C + C X(t)}, \qquad q(t) := \frac{L(t)(C - H(t))}{f(t)} = \frac{(1 - p(t))B(t)}{p(t)}.
+\end{gather*}
+
+Let $V(t)$ be the number of visible lineages at age $t$, and let $Y(t)$ be the number of hidden lineages. The latent intensity of fossil occurrences at age $t$ is $I(t) := \phi(t)V(t) + \psi(t)Y(t)$. We use the following notation throughout; Table~\ref{tab:notation} collects it.
+\begin{itemize}
+\item \emph{Hidden-rate product:} $w(t) := \psi(t)q(t)$.
+\item \emph{First moments:} $O(t) := m_1(t) = \phi(t) + 2w(t)$, $G(t) := \phi(t) + w(t)$, and $P(t) := m_2(t) - m_1(t) = X(t)G(t)$, where $m_n(t)$ is the mean of $I(t)$ given $N = n$, computed in (2.3) below. Here $P$ is a mean increment, while $\mathbb{P}(\cdot)$ denotes probability.
+\item \emph{Band covariances:} for a kernel $K_n(s, t)$ and age intervals $U$ and $W$, we write $K_n(U, W) := \iint_{U \times W} K_n(s, t)\,ds\,dt$.
+\end{itemize}
+We introduce the second-moment functions $T$, $A$ and $b_0$ in Section~\ref{sec:order}, the quantities for zero-truncated archives in Section~\ref{sec:countfree}, and those for sparse recording in Section~\ref{sec:sparse}.
+
+\begin{table}[!tbp]
+\centering
+\caption{Notation.}\label{tab:notation}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.18\textwidth} >{\raggedright\arraybackslash}p{0.77\textwidth} @{}}
+\toprule
+\textbf{Symbol} & \textbf{Definition and Disambiguation} \\
+\midrule
+$t \in [0, R]$, $x = R - t$ & Backward age from present ($t = 0$) to founder ($t = R$); chronological time $x$; primes $d/dt$, dots $d/dx = -d/dt$ \\
+$\lambda(t), \mu(t), \rho$ & Continuous positive speciation and extinction rates; living sampling probability $\rho \in (0, 1]$ \\
+$\phi(t), \psi(t)$ & Effective fossil recording rates on visible lineages ($V(t)$) and hidden/extinct side lineages ($Y(t)$); scaled $\varepsilon(\phi_0, \psi_0)$ in Section~\ref{sec:sparse} \\
+$p(t), b(t), L(t)$ & Sampled-survival probability $p(t)$; pulled visible birth $b = \lambda p$; hidden-daughter rate $L = \lambda(1 - p)$ \\
+$H(t), C, X(t), g(t)$ & $H(t) = 1 - \exp(-\int_0^t b)$; $H/C$ is the cumulative distribution function of the visible split ages; $C = H(R) \in (0, 1)$; normalized tail $X = (C-H)/C$; density $g = -X' = f/C$ \\
+$q(t), w(t), D(t)$ & Negative-binomial hidden mean parameter $q = (1-p)B/p$; product $w = \psi q$; interior hidden death rate $D(t) = \mu/(1-p)$ (distinguished from moment generating function [MGF] polynomial $D_t(s) = 1 + q - q e^{\psi s}$ in Sections~\ref{sec:countfree}--\ref{sec:fixedn}) \\
+$O, G, P, T, A, b_0$ & $O = m_1 = \phi + 2w$; $G = \phi + w$; $P = m_2 - m_1 = XG$ (distinct from probability $\mathbb{P}(\cdot)$); $T = w/X$; $A = X(\psi + w)$; $b_0 = AT = \psi^2 q(1+q)$ \\
+$a, u, \eta, d, S_j$ & Zero-truncation ascertainment $a = \mathbb{P}(F > 0 \mid N > 0)$; $\mathbb{P}(F = 0 \mid N = n) = u\eta^{n-1}$; second root $d = C\eta < C$; observed tail $S_j = A_0 C^j - B_0 d^j$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The Rates in Terms of \texorpdfstring{$(X, q, C)$}{(X, q, C)}, and the Conditional Law}
+
+The next lemma expresses $\lambda$, $\mu$ and $\rho$ through $X$, $q$ and $C$. It is the reason that we only need to recover these three objects.
+
+\medskip\noindent\textbf{Lemma 2.1 (Direct Parameterization and Continuous-Rate Converse).} \emph{For any continuous positive rates $(\lambda, \mu)$ on $[0, R]$ and $\rho \in (0, 1]$, on $t \in [0, R)$:}
+\begin{equation*}
+p = \frac{B}{B + q}, \qquad L = \frac{q g}{X}, \qquad b = \frac{C g}{1 - C + C X}, \qquad \lambda = b + L,
+\end{equation*}
+\begin{equation*}
+\mu\lambda = \frac{q' g}{X} + \frac{q(1 + q)g^2}{X^2}, \qquad \rho = \frac{C}{C + q(0)}. \tag{2.1}
+\end{equation*}
+\emph{Conversely, let $C \in (0, 1)$, let $X \in C^1([0, R])$ strictly decrease from $X(0) = 1$ to $X(R) = 0$ with $g = -X' > 0$, and let $q \in C([0, R]) \cap C^1((0, R))$ be strictly positive on $(0, R)$ with $q(0) \ge 0$ and $q(R) = 0$. Whenever the expressions in (2.1) extend to strictly positive continuous functions $(\lambda, \mu)$ on $[0, R]$ with $L(R) > 0$, then $p := b/\lambda$ solves the backward Riccati equation with initial value $\rho = C/(C + q(0))$, and $H = C(1 - X)$ satisfies $H' = b(1 - H)$ with $H(0) = 0$. Crucially, (2.1) never differentiates $\lambda$ or $f$ separately, so the converse holds even for non-differentiable continuous (e.g., H\"older $s \le 1$) rates.}
+
+The proof is a direct computation, which we give in Appendix~\ref{app:lemmas}. On the interior $(0, R)$, we define the conditional hidden death rate $D(t) := \mu(t)/(1 - p(t)) = \lambda\mu/L$. By (2.1) we have $D = q'/q + (1+q)g/X$, so the chronological derivative $\dot{q} = -q'$ satisfies
+\begin{equation*}
+\dot{q} = L + (L - D)q, \qquad r := \frac{\dot{X}}{X} = \frac{g}{X} = \frac{L}{q}. \tag{2.2}
+\end{equation*}
+
+The second lemma describes the law of the visible and hidden lineages of a surviving founder.
+
+\medskip\noindent\textbf{Lemma 2.2 (Exact Conditional Branching Law).} \emph{Conditioned on survival $N > 0$:}
+\begin{enumerate}
+\item \emph{The extant richness count is geometric: $\mathbb{P}(N = n \mid N > 0) = (1 - C)C^{n-1}$ ($n \ge 1$), so $C = \mathbb{P}(N > 1 \mid N > 0)$.}
+\item \emph{Given $N = n$, the $n - 1$ unordered visible split ages are i.i.d. with density $f/C = g$ on $[0, R]$, so at age $t$, $V(t) = 1 + \mathrm{Bin}(n - 1, X(t))$.}
+\item \emph{Given the entire visible tree, hidden side lineages immigrate along each visible branch independently as a Poisson process of rate $2L(t)$ and evolve as independent linear birth--death processes with conditional birth rate $L(t) = \lambda(1 - p)$ and interior conditional death rate $D(t) = \mu/(1 - p)$. At any age $t$, conditioned on $(V(t) = v, N = n)$ alone (not on the full visible split history), the hidden count $Y(t)$ has the Negative Binomial distribution with shape $v + 1$ and mean $(v + 1)q(t)$:}
+\begin{equation*}
+\mathbb{P}(Y(t) = h \mid V(t) = v, N = n) = \binom{v + h}{h}\frac{q(t)^h}{(1 + q(t))^{v + h + 1}}, \qquad h \ge 0.
+\end{equation*}
+\item \emph{Consequently, the conditional first-moment fossil intensity is affine in $n$:}
+\begin{equation*}
+m_n(t) := \mathbb{E}[I(t) \mid N = n] = \phi(t) + 2w(t) + (n - 1)X(t)(\phi(t) + w(t)) = O(t) + (n - 1)P(t). \tag{2.3}
+\end{equation*}
+\end{enumerate}
+\emph{If only the binary richness indicator $N = 1$ versus $N > 1$ is recorded, the geometric law gives $P(t) = (1 - C)(m_{>1}(t) - O(t))$.}
+
+The proof is also in Appendix~\ref{app:lemmas}. Its idea is that the visible lineages form a pure birth process with rate $b(t)$, which gives the geometric law of $N$ and the independent split ages. Hidden side lineages branch off the visible ones at rate $2L(t)$. For the law of $Y(t)$ we first do not condition on $N > 0$. The whole population at age $t$, given that it is positive, is then geometric, and each of its members is visible independently with probability $p(t)$. If we now condition on the number of visible lineages, we obtain the negative binomial law.
+
+\section{First Moments, Second Moments, and Pair Inversion}\label{sec:order}
+
+In this section we first show that the mean fossil intensities do not identify $(\lambda, \mu, \phi, \psi, \rho)$, even if we know them for every living richness $n \ge 1$. We then show that the means together with pairs of fossils at separated ages, and the single bit $N = 1$ versus $N > 1$, determine the whole model by explicit formulas. No third moments are needed.
+
+\subsection{The Covariance Between Two Ages}
+
+For $0 < t < s < R$ (so $s$ is older than $t$), let $K_n(s, t) := \mathrm{Cov}(I(s), I(t) \mid N = n)$. This is the off-diagonal covariance density of disjoint fossil increments conditioned on $N = n$. We begin with $N = 1$. Then $V \equiv 1$, and $Y$ is a time-inhomogeneous birth--death process with immigration, whose forward rates are $(h + 2)L$ for $h \to h + 1$ and $hD$ for $h \to h - 1$. By (2.2) we have $\frac{d}{dx}\log(q/X) = \dot{q}/q - \dot{X}/X = L - D$. A single hidden lineage alive at the older age $s$ therefore has the mean number of descendants
+\begin{equation*}
+a(s, t) := \exp\!\left(\int_t^s (L(u) - D(u))\,du\right) = \frac{q(t)X(s)}{q(s)X(t)}. \tag{3.1}
+\end{equation*}
+at the younger age $t$. For interior ages we now define
+\[
+T(t) := \frac{w(t)}{X(t)}, \qquad A(t) := X(t)(\psi(t) + w(t)), \qquad b_0(t) := A(t)T(t) = \psi(t)^2 q(t)(1 + q(t)).
+\]
+The function $b_0$ is half the variance of $I(t)$ given $N = 1$. Because $\mathrm{Var}(Y(s) \mid N = 1) = 2q(s)(1 + q(s))$, and because later hidden immigration is independent of $Y(s)$, we obtain
+\begin{equation*}
+K_1(s, t) = \psi(s)\psi(t)\,a(s, t)\,\mathrm{Var}(Y(s) \mid N = 1) = 2\psi(s)(1 + q(s))X(s)\frac{\psi(t)q(t)}{X(t)} = 2 A(s) T(t). \tag{3.2}
+\end{equation*}
+Thus the covariance for $N = 1$ is a product of a function of $s$ and a function of $t$.
+
+The inversion in part (c) of the next theorem has three steps. First, we integrate this product against two disjoint anchor intervals $U$ and $W$, and the unknown factors cancel in such a way that $b_0$ remains. Second, at a reference age $s$ close to $R$ we use the dependence of the covariance on $N$ to find $X(s)$. Third, we carry this normalization from $s$ to all other ages $x$ and recover the rates by Lemma~2.1. In part (c) the letter $x$ denotes a target age and not chronological time, and $r(x)$ is an integrated covariance and not the rate $r$ of (2.2).
+
+\medskip\noindent\textbf{Theorem 1 (Order-1 Impossibility, Exact Affine Covariance Law, and Separated-Pair Inversion).}
+\emph{(a) \textbf{Order-1 Failure (Two Infinite-Dimensional Congruence Families).} Observing the full extant richness distribution and every richness-conditioned first-moment fossil intensity $m_n(t)$ ($n \ge 1$, $t \in [0, R]$) fails to identify $(\lambda, \mu, \phi, \psi, \rho)$. Specifically:}
+\begin{enumerate}
+\item \emph{(Age-bump family): Holding $(O, P, q, C)$ fixed and replacing $X$ by $X_\theta = X + \theta d$ ($\theta \ne 0$) for any smooth bump $d$ sufficiently small in $C^1$ on a fixed compact interior support (keeping profiles unchanged outside the support), setting $G_\theta = P/X_\theta$, $w_\theta = O - G_\theta$, $\phi_\theta = 2G_\theta - O$, and $\psi_\theta = w_\theta/q$, preserves $C$ and every $m_n(t)$ identically while altering both $\lambda$ and $\mu$ at any interior point where $d(t) = 0, d'(t) \ne 0$.}
+\item \emph{(All-$n$ scaling family): Holding $(X, C, \phi)$ fixed and replacing $q \mapsto k q$, $L \mapsto k L$, $\psi \mapsto \psi/k$ for any smooth positive function $k(t)$ sufficiently close to $1$ in $C^1$ yields valid parameters $\lambda^* = b + kL$, $\mu^*\lambda^* = k\mu\lambda + k(k - 1)L^2 + k'L$, $\rho^* = b(0)/\lambda^*(0)$ that preserve every conditional mean $m_n(t)$ (and indeed the conditional mean given the entire visible tree, as shown in Appendix~\ref{app:sparse} via (7.3)) while altering $\lambda$ wherever $L > 0, k \ne 1$, altering $\mu$ at any crossing point where $k = 1, k' \ne 0$, and changing $K_1(s, t)$ ($t < s$) whenever $k(s) \ne 1$.}
+\end{enumerate}
+
+\emph{(b) \textbf{Exact Affine Cross-Time Covariance Identity.} For every $n \ge 1$ and $0 < t < s < R$,}
+\begin{equation*}
+K_n(s, t) = K_1(s, t) + (n - 1)\Delta(s, t), \qquad \Delta(s, t) = P(s)\big[O(t) - P(t)\big] + X(s)^2\big[\psi(s) - \phi(s)\big]T(t). \tag{3.3}
+\end{equation*}
+\emph{When only the single binary category $N = 1$ versus $N > 1$ is recorded,}
+\begin{equation*}
+\Delta(s, t) = (1 - C)\big(K_{>1}(s, t) - K_1(s, t)\big) - \frac{C}{1 - C}P(s)P(t). \tag{3.4}
+\end{equation*}
+
+\emph{(c) \textbf{Constructive Separated-Pair Inversion (All $\rho \in (0, 1]$, Arbitrary Unequal $\phi, \psi$, Zero Third Moments).} From $C = \mathbb{P}(N > 1 \mid N > 0)$, $O(t)$, $P(t)$, $K_1(s, t)$, and $\Delta(s, t)$ on separated intervals (zero diagonal coincidences), choose an interior reference age $s \in (0, R)$ sufficiently close to $R$ that $b_0(s) < G(s)^2$ (guaranteed since $q(s) \to 0$ and $G(s) \to \phi(R) > 0$ as $s \to R$; for comparing any two candidate laws, take $s$ close enough to $R$ for both, or take the eventual limit as $s \uparrow R$ moving $U$ with $s$), and fix disjoint positive-length anchor intervals ordered as $0 < W < x < s < U < R$ (so $W$ lies below both the target $x$ and reference $s$, and $U$ lies above both). Writing $l(x) := \int_U K_1(u, x)\,du$, $r(x) := \int_W K_1(x, y)\,dy$, and $K := K_1(U, W)$, we have:}
+\begin{equation*}
+b_0(x) = \frac{l(x)r(x)}{2K}, \qquad \delta(s) := \frac{2\big[\int_W \Delta(s, y)\,dy - P(s)\int_W (O - P)\big]}{r(s)} = X(s) - \frac{P(s)}{\psi(s) + w(s)},
+\end{equation*}
+\begin{equation*}
+D_{\mathrm{ref}}(s) := b_0(s)\delta(s) + P(s)O(s) = X(s)b_0(s) + \frac{P(s)^2}{X(s)}. \tag{3.5}
+\end{equation*}
+\emph{Then $X(s)$ is uniquely selected as the smaller positive root of $b_0(s)z^2 - D_{\mathrm{ref}}(s)z + P(s)^2 = 0$ (whose two roots are $X(s) < X(s)G(s)^2/b_0(s)$), and for every interior age $x$ between $W$ and $U$:}
+\begin{equation*}
+T(x) = \frac{O(s) - P(s)/X(s)}{X(s)}\,\frac{l(x)}{l(s)}, \qquad \phi(x) = \sqrt{O(x)^2 - 4P(x)T(x)},
+\end{equation*}
+\begin{equation*}
+X(x) = \frac{2P(x)}{O(x) + \phi(x)}, \qquad w(x) = X(x)T(x), \qquad \psi(x) = \frac{b_0(x)}{w(x)} - w(x), \qquad q(x) = \frac{w(x)}{\psi(x)}, \tag{3.6}
+\end{equation*}
+\emph{which recovers $(\lambda, \mu)$ via (2.1) using only first derivatives of $(X, q)$ and recovers $\rho = C/(C + q(0))$ by continuous extension to $t = 0$.}
+\begin{itemize}
+\item \emph{If $\rho < 1$ and observations extend to $t = 0$, the reference step is unnecessary: $T(x) = [O(0) - P(0)]\,l(x)/l(0)$ directly without $\Delta$.}
+\item \emph{In the common-rate submodel $\phi \equiv \psi$, no reference age or $\Delta$ is needed at all: $\phi(x) = \psi(x) = \sqrt{O(x)^2 - 4b_0(x)}$, $w(x) = (O(x) - \phi(x))/2$, $q(x) = w(x)/\psi(x)$, and $X(x) = P(x)/(\phi(x) + w(x))$.}
+\end{itemize}
+
+\begin{proof}
+\emph{Part (a).} For the $X$-bump, $g = -X'$ changes to $g - \theta d'$. By Lemma~2.1 we have
+\[
+\lambda = g\left[\frac{C}{1-C+CX} + \frac{q}{X}\right], \qquad \mu = \left[\frac{q'}{X} + \frac{q(1+q)g}{X^2}\right]\bigg/\left[\frac{C}{1-C+CX} + \frac{q}{X}\right].
+\]
+At an interior point with $d = 0$ and $d' \ne 0$, the value of $X$ stays the same and $g$ changes, so both $\lambda$ and $\mu$ change. The functions $O$ and $P$ are held fixed, so every $m_n$ is preserved by (2.3). For the scaling family we have $w^* = (\psi/k)(kq) = w$. Hence $O$, $G$, $P$ and every $m_n$ are unchanged, while $K_1(s, s^-) = 2\psi^2(q/k + q^2)$ changes. The formulas for $\lambda^*$, $\mu^*$ and $\rho^*$ follow if we substitute the new parameters into Lemma~2.1.
+
+\emph{Part (b).} We condition on $(V(s), N = n)$ with $0 < t < s < R$. Later visible splits involve only successful subtrees, so they are independent of the hidden count $Y(s)$ given $(V(s), N = n)$. After age $s$ there are $n - V(s)$ further visible splits, and their ages are i.i.d.\ with conditional density $g(u)/(1 - X(s))$ on $[0, s]$. For $u \in [t, s]$ this gives
+\begin{equation*}
+\mathbb{E}[V(u) \mid V(s), n] = V(s) + (n - V(s))\frac{X(u) - X(s)}{1 - X(s)},
+\end{equation*}
+and the coefficient of $V(s)$ here is $(1 - X(u))/(1 - X(s))$. Hidden immigrants enter at rate $2L(u)$ per visible lineage, and each has mean multiplier $a(u, t) = q(t)X(u)/(q(u)X(t))$. If we substitute $L(u) = -q(u)X'(u)/X(u)$, both $q(u)$ and $X(u)$ cancel, and we find
+\begin{align*}
+a(s, t)q(s) + \int_t^s 2L(u)a(u, t)\frac{1 - X(u)}{1 - X(s)}\,du &= \frac{q(t)X(s)}{X(t)} + \frac{2q(t)}{X(t)(1 - X(s))}\int_{X(s)}^{X(t)} (1 - z)\,dz \\
+&= \frac{q(t)(2X(t) - X(s) - X(t)^2)}{X(t)(1 - X(s))}.
+\end{align*}
+The coefficient of $V(s)$ in $\mathbb{E}[I(t) \mid V(s), n]$ is therefore
+\begin{equation*}
+\frac{\phi(t)(1 - X(t)) + w(t)\big[(1 - X(t)) + (1 - X(s)/X(t))\big]}{1 - X(s)} = \frac{G(t)(1 - X(t)) + w(t)(1 - X(s)/X(t))}{1 - X(s)}.
+\end{equation*}
+
+We now apply the law of total covariance given $V(s)$. The expected conditional covariance is
+\begin{align*}
+\mathbb{E}[\mathrm{Cov}(I(s), I(t) \mid V(s), n)] &= \mathbb{E}[V(s)+1 \mid n]\,\psi(s)\psi(t)\,a(s,t)\,q(s)(1+q(s)) \\
+&= [2 + (n-1)X(s)]A(s)T(t),
+\end{align*}
+and the covariance of the conditional means is
+\[
+\mathrm{Var}(V(s) \mid n)\,G(s)\,\frac{G(t)(1-X(t)) + w(t)(1 - X(s)/X(t))}{1-X(s)} = (n-1)P(s)[O(t) - P(t) - X(s)T(t)].
+\]
+We add the two and collect the terms with the factor $n - 1$. Since $A(s) - P(s) = X(s)[\psi(s) - \phi(s)]$, this proves (3.3). Equation (3.4) follows from the law of total covariance over $N$ given $N > 1$, because $\mathbb{E}[N - 1 \mid N > 1] = (1 - C)^{-1}$ and $\mathrm{Var}(N - 1 \mid N > 1) = C(1 - C)^{-2}$.
+
+\emph{Part (c).} By (3.2) we have
+\[
+l(x) = 2\Big(\int_U A\Big)T(x), \qquad r(x) = 2A(x)\Big(\int_W T\Big), \qquad K = 2\Big(\int_U A\Big)\Big(\int_W T\Big),
+\]
+which gives $b_0(x) = A(x)T(x) = l(x)r(x)/(2K)$ and $T(x)/T(s) = l(x)/l(s)$. From (3.3) we obtain
+\[
+\delta(s) = \frac{X(s)(\psi(s) - \phi(s))}{\psi(s) + w(s)} = X(s) - \frac{P(s)}{\psi(s) + w(s)},
+\]
+and therefore $D_{\mathrm{ref}}(s) = X(s)b_0(s) + P(s)(O(s) - w(s)) = X(s)b_0(s) + P(s)^2/X(s)$. Thus
+\[
+b_0(s)z^2 - D_{\mathrm{ref}}(s)z + P(s)^2 = b_0(s)\big(z - X(s)\big)\big(z - X(s)G(s)^2/b_0(s)\big),
+\]
+and $X(s)$ is the smaller root because $b_0(s) < G(s)^2$.
+
+Once $X(s)$ is known, $T(s) = w(s)/X(s) = (O(s) - P(s)/X(s))/X(s)$ fixes $T(x)$ for every $x$. The equation $P(x) = X(x)(O(x) - T(x)X(x))$ is quadratic in $X(x)$, with discriminant $O^2 - 4PT = \phi^2$. Since $\phi = O - 2TX > 0$, the correct root is $X(x) = 2P(x)/(O(x) + \phi(x))$. The remaining formulas in (3.6) follow from the definitions. For $\rho < 1$ the shortcut follows from $X(0) = 1$ and $w(0) = O(0) - P(0) > 0$, and the equal-rate formula follows from $O^2 - 4b_0 = (\phi + 2\phi q)^2 - 4\phi^2 q(1+q) = \phi^2$.
+\end{proof}
+
+\emph{Remark 3.1 (An alternative with third moments).} Triples of fossils at separated ages give alternative formulas for $\psi$ and $q$ that use only the founders with $N = 1$. Let $v(t) := 2b_0(t)$ be the variance and $\kappa_3(t)$ the third cumulant of $I(t)$ given $N = 1$, and let $J(t) := \kappa_3(t)/v(t)$. Then $J = \psi(1 + 2q)$ and $\psi = \sqrt{J^2 - 2v}$, and both $v$ and $J$ can be computed from separated pairs and triples. We give the derivation in Appendix~\ref{app:lemmas}. The parameter $C$ still has to come from the distribution of $N$, because it is not identified for fixed $N$ (see Theorem~4). Theorem~1(c) avoids third moments altogether, and in an equal-rate simulation the pair shortcut was much more stable (Section~\ref{subsec:mc-gpu}). In that comparison the pair shortcut uses the assumption $\phi \equiv \psi$, and the third-moment formula does not.
+
+\section{Discarded Counts and Zero-Truncated Archives}\label{sec:countfree}
+
+\subsection{Discarding the Living Species Count}
+
+Suppose now that we keep all surviving founders ($N > 0$), including those without fossils, but discard every count $N$, so that only the fossil dates of each founder remain. Fix an interior age $t \in (0, R)$, and divide the $k$-th falling factorial moment of the count in $[t, t+h]$ by $h^k$. As $h \to 0$ this converges to $\mathbb{E}[I(t)^k \mid N > 0]$, by conditional Poisson sampling and because the population is dominated by a Yule process with exponential tails. The data therefore determine the moment generating function (MGF) $M(s) := \mathbb{E}[e^{s I(t)} \mid N > 0]$ in a neighborhood of $s = 0$.
+
+\medskip\noindent\textbf{Theorem 2 (Count-Free Identifiability With Zero Genericity Exceptions).} \emph{Let $z := e^{\phi(t) s}$ and $D_t(s) := 1 + q(t) - q(t)e^{\psi(t) s}$ (distinguishing the transform polynomial $D_t(s)$ from the interior hidden death rate $D(t)$). Conditioned solely on survival $N > 0$,}
+\begin{align*}
+M(s) &= \frac{(1 - B)z}{D_t(s)\big(D_t(s) - B z\big)}, \\
+\frac{1 - B}{M(s)} &= (1 + q)^2 e^{-\phi s} - 2q(1 + q)e^{(\psi - \phi)s} + q^2 e^{(2\psi - \phi)s} - B(1 + q) + B q e^{\psi s}. \tag{4.1}
+\end{align*}
+\emph{At every interior age $t \in (0, R)$, moments of $I(t)$ of orders $0$ through $8$ uniquely identify $(\phi(t), \psi(t), \allowbreak q(t), B(t))$ across all possible exponent collisions without exception. Continuous extension yields $C = B(0)$ and $X(t) = B(t)(1 - C)/\allowbreak[C(1 - B(t))]$, uniquely identifying $(\lambda, \mu, \phi, \psi, \rho)$.}
+
+\begin{proof}
+By Lemma~2.2, $V(t)$ given $N > 0$ is geometric with ratio $B(t) = (C - H(t))/(1 - H(t))$, and the scaled hidden intensity $\psi(t)Y(t)$ given $V(t) = v$ has MGF $D_t(s)^{-(v+1)}$. We sum $(1 - B)B^{v-1} z^v D_t(s)^{-(v+1)}$ over $v \ge 1$ and obtain (4.1).
+
+The reciprocal $1/M(s)$ is a real exponential polynomial with at most five terms, and the exponent $0$ is always among them before cancellation. Suppose that two parameter tuples have the same moments through order $8$. Then the difference of their reciprocals has at most $5 + 5 - 1 = 9$ distinct exponents and vanishes to order $9$ at $s = 0$. Since the Vandermonde matrix is nonsingular, all its coefficients vanish.
+
+It remains to recover the parameters from the unique reduced exponential representation of $1/M(s)$. There are three cases.
+\begin{itemize}
+\item \emph{Case (a): $\phi > \psi$.} The smallest exponent is $-\phi < 0$ and the second smallest is $\psi - \phi < 0$. The ratio of their coefficients is $-(2q(1+q))/(1+q)^2 = -2q/(1+q)$. Neither coefficient is affected by cancellation, even when $\phi = 2\psi$ and the constant terms combine (they vanish altogether when $q^2 = B(1 + q)$). The ratio therefore determines $q > 0$, and the first coefficient $(1+q)^2/(1-B)$ determines $B \in (0, 1)$.
+\item \emph{Case (b): $\psi > \phi$.} There is exactly one negative exponent, $-\phi$, and there are three distinct positive exponents, $\psi - \phi < \psi < 2\psi - \phi$. All five terms are distinct and do not vanish, so the smallest positive exponent $\psi - \phi$ and the ratio of its coefficient to that of $-\phi$ again determine $q$ and $B$.
+\item \emph{Case (c): $\phi = \psi$.} There is one negative exponent, $-\phi$, and one positive exponent, $\phi$. The function $z/M(s) = (1 + q - qz)(1 + q - (q+B)z)/(1-B)$ is a quadratic polynomial in $z$, and its two distinct positive roots $1 + 1/q > (1+q)/(q+B) > 1$ determine $q$ and $B$. \qedhere
+\end{itemize}
+\end{proof}
+
+\emph{Remark 4.1 (Presence and absence after thinning).} The same information can be read from presence and absence data. Suppose that the bin $[t, t+h]$ and the thinning level $c \in \{c_1, \dots, c_8\} \subset (0, 1]$ are drawn independently, from a design that supports arbitrarily small widths $h$ over the whole horizon, and that we record only whether a fossil is absent after thinning. The value at $c = 0$ is exactly $1$, which gives a ninth interpolation point. Interpolation of $\mathbb{E}[e^{-c \int_t^{t+h} I}]$ by a polynomial of degree $8$ then recovers the integrated moments through order $8$ up to a remainder $O(h^9)$, which is controlled by the bounded ninth population moments. We divide by $h^k$ for $k \le 8$ and let $h \to 0$, and all parameters are identified in population law. We claim no finite-sample rate for this design.
+
+\subsection{Zero-Truncated Fossil Archives}
+
+Many archives list only founders that left at least one fossil. We model this by conditioning on $N > 0$ and $F > 0$, and we write $a := \mathbb{P}(F > 0 \mid N > 0)$ for the unknown ascertainment probability.
+
+\medskip\noindent\textbf{Theorem 3 (Zero-Truncated Fossil Archives: Structural Recovery, Tail Recurrence, and Sparse-Safe Second Differences).}
+\emph{(a) \textbf{Dates Alone Under Zero Truncation.} Even when both $N$ and all zero-find founders are discarded, equality of the first $24$ positive-order falling-factorial intensity limits at all interior ages $t \in (0, R)$ uniquely identifies $(\lambda, \mu, \phi, \psi, \rho)$ and $a$. More generally, conditioning on at least $k \ge 1$ total finds remains structurally identifying from the joint count distributions across all finite partitions of $[0, R]$.}
+
+\emph{(b) \textbf{Four-Category Two-Exponential Tail Recurrence (Fixed Coverage).} Let $\zeta(t)$ be the probability that a single lineage at age $t$ leaves neither a sampled living descendant nor any fossil occurrence; conditioning on the first infinitesimal interval yields $\zeta' = \mu - (\lambda + \mu + \psi)\zeta + \lambda\zeta^2$ with $\zeta(0) = 1 - \rho$. Set $h(t) := 1 - \zeta(t)/(1 - p(t))$ for $t > 0$ (continuous extension $h(0) = 0$) and $Q(x) := \exp\!\left(-\int_0^x [\phi(t) + 2L(t)h(t)]\,dt\right)$. Then $\mathbb{P}(F = 0 \mid N = n) = u\,\eta^{n-1}$ with $u := Q(R) \in (0, 1)$ and $\eta := \int_0^R Q(t)g(t)\,dt \in (0, 1)$. Consequently, the observed richness tail $S_j := \mathbb{P}(N > j \mid N > 0, F > 0)$ satisfies}
+\begin{equation*}
+S_j = A_0 C^j - B_0 d^j, \qquad d := C\eta < C, \qquad A_0 := \frac{1}{a}, \qquad B_0 := \frac{(1 - C)u}{a(1 - d)} = A_0 - 1, \tag{4.2}
+\end{equation*}
+\emph{with strictly negative Hankel determinant $S_0 S_2 - S_1^2 = -A_0 B_0 (C - d)^2 < 0$. From the four categories $N \in \{1, 2, 3, \ge 4\}$ (supplying $S_0, S_1, S_2, S_3$), solving $S_{j+2} = e S_{j+1} - p_{\mathrm{r}} S_j$ ($j = 0, 1$) gives $C > d$ as the two roots of $z^2 - e z + p_{\mathrm{r}} = 0$, followed by $A_0 = (S_1 - d)/(C - d)$, $a = 1/A_0$, $B_0 = A_0 - 1$, $u = B_0 a(1 - d)/(1 - C)$, and $\eta = d/C$. Multiplying raw positive-order fossil moments in retained stratum $N = n \in \{1, 2\}$ by $1 - u\eta^{n-1}$ before centering restores the exact untruncated moments and preserves the separated-pair inverse of Theorem 1(c).}
+
+\emph{(c) \textbf{Sparse-Safe Second-Difference Ascertainment Law (Uniform as $\varepsilon \to 0$).} Under sparse recording $\phi = \varepsilon\phi_0, \psi = \varepsilon\psi_0$ ($\varepsilon \to 0$), the tail roots $C$ and $d = C\eta$ coalesce ($C - d = O(\varepsilon)$). Using the same four richness categories ($N \in \{1, 2, 3, \ge 4\}$, where the explicit ratios (4.3) use strata $N = 1, 2, 3$ while the fourth category $N \ge 4$ enters the tail recurrence (4.2) and multinomial closure), define $y_j := \mathbb{E}[F\,\mathbf{1}\{N = j\} \mid N > 0, F > 0]$ ($j = 1, 2, 3$), $\pi_j := (1 - C)C^{j-1}$, and for any separated intervals $U, W$:}
+\begin{equation*}
+U_j(S) := \frac{\mathbb{E}[\mathbf{1}\{N = j\} F_S \mid N > 0, F > 0]}{\pi_j}, \qquad V_j := \frac{\mathbb{E}[\mathbf{1}\{N = j\} F_U F_W \mid N > 0, F > 0]}{\pi_j}.
+\end{equation*}
+\emph{Then $C$ and $a$ are recovered with zero coalescing roots by:}
+\begin{equation*}
+C = \frac{y_2}{y_1} - \sqrt{\left(\frac{y_2}{y_1}\right)^2 - \frac{y_3}{y_1}}, \qquad a = \frac{V_3 - 2V_2 + V_1}{2\big(U_2(U) - U_1(U)\big)\big(U_2(W) - U_1(W)\big)}. \tag{4.3}
+\end{equation*}
+\emph{Equivalently, using full-horizon total counts $F$ and second falling-factorial moments $F(F - 1)$ (whose conditional expectation given the path equals the square of the integrated intensity $\big(\int_0^R I\big)^2$, integrating the affine covariance relation over $[0, R]^2$ off its zero-measure diagonal), $U_j^{\mathrm{tot}} := \mathbb{E}[F\mathbf{1}\{N=j\}\mid N > 0, F > 0]/\pi_j$ and $V_j^{\mathrm{tot}} := \mathbb{E}[F(F-1)\mathbf{1}\{N=j\}\mid N > 0, F > 0]/\pi_j$ satisfy $a = (V_3^{\mathrm{tot}} - 2V_2^{\mathrm{tot}} + V_1^{\mathrm{tot}})/\big[2(U_2^{\mathrm{tot}} - U_1^{\mathrm{tot}})^2\big]$.}
+
+The proof is in Appendix~\ref{app:trunc}, and its ideas are as follows. For (a), a founder without fossils contributes zero to every raw moment of positive order of the fossil counts, so truncation divides these moments, and their local limits, by the same constant $a$. If two models have the same first $24$ truncated moments, then $\tilde{M} = 1 - r + rM$ with $r = \tilde{a}/a$ holds at first only through degree $24$ at $s = 0$. The reciprocals of $M$ and $\tilde{M}$ are short exponential sums, so the identity then holds for all $s$. The limit $s \to -\infty$ forces $r = 1$, and the claim reduces to Theorem~2. For (b), the probability that a founder leaves no fossil, given its visible tree, factorizes into a constant and one factor for each split age. The split ages are i.i.d., so the average over them is geometric in $n$. For (c), the covariance is affine in $N$ by Theorem~1(b). Its second difference in $N$ therefore vanishes, and only a product of means remains, from which we can read off $a$.
+
+Part (c) is designed for sparse recording. The recurrence in (b) has to separate two roots $C$ and $d$ that merge as $\varepsilon \to 0$, and the formulas (4.3) avoid this. They can still have a large variance in finite samples, as we will see in Section~\ref{sec:numerics}.
+
+\section{Fixed Living Richness}\label{sec:fixedn}
+
+What happens if we condition on one fixed number of living species $N = n \ge 1$? This is the usual setting in the analysis of a single empirical clade whose living richness is known. The next theorem shows that an ambiguity then remains, even if we keep every dated fossil and the entire visible tree of the living species.
+
+\medskip\noindent\textbf{Theorem 4 (Complete Fixed-$n$ Equivalence Class, Sampling Dichotomy, and Constant-Ratio Swap Reduction).}
+\emph{(a) \textbf{Exact Fixed-$n$ Pole Recovery and Complete 1-Parameter Ambiguity.} For every fixed integer $n \ge 1$, the conditional intensity MGF at interior age $t \in (0, R)$ is}
+\begin{equation*}
+M_n(s) := \mathbb{E}[e^{s I(t)} \mid N = n] = \frac{z\big[(1 - X)D_t(s) + X z\big]^{n-1}}{D_t(s)^{n+1}}. \tag{5.1}
+\end{equation*}
+\emph{Its minimal support point $\lim_{s \to -\infty} s^{-1}\log M_n(s) = \phi(t)$ uniquely determines $\phi(t)$, and its meromorphic continuation in $\mathbb{C}$ has uncancelled poles of order $n + 1$ precisely at}
+\begin{equation*}
+s_k = \frac{\log(1 + 1/q(t)) + 2\pi i k}{\psi(t)}, \qquad k \in \mathbb{Z}. \tag{5.2}
+\end{equation*}
+\emph{The vertical pole spacing $2\pi/\psi(t)$ and real part $\psi(t)^{-1}\log(1 + 1/q(t))$ uniquely determine $\psi(t)$ and $q(t)$; $X(t)$ then follows explicitly from $X = (m_n - O)/[(n - 1)G]$ for $n \ge 2$ and from the cross-age covariance ratio $X(s)/X(t) = K_1(s, t)/[2\psi(s)(1 + q(s))\psi(t)q(t)]$ ($0 < t < s < R$) with continuous limit $X(0) = 1$ (valid even when $q(0) = 0$) for $n = 1$. Conversely, holding $(X, q, \phi, \psi)$ fixed and replacing $C$ by any $C^* \in (0, 1)$ via Lemma 2.1 ($\lambda^* = b^* + L$, $\mu^* = \lambda\mu/\lambda^*$) preserves the entire joint law of the visible extant tree and all unplaced dated fossils given $N = n$. Thus the complete equivalence class under fixed $N = n \ge 1$ is precisely this one-parameter family indexed by $C \in (0, 1)$.}
+
+\emph{(b) \textbf{Incomplete vs. Complete Living Sampling Dichotomy.} If an incomplete sampling fraction $\rho \in (0, 1)$ is known independently, then $q(0) > 0$ and $C = \rho q(0)/(1 - \rho)$ collapses the one-parameter family uniquely. In contrast, if sampling is known to be complete ($\rho = 1$), then $q(0) = 0$ throughout the entire family, so complete living sampling does not break the one-parameter $C$-ambiguity (while retaining $N$ as random breaks it immediately).}
+
+\emph{(c) \textbf{Exact Constant-Ratio Swap Subfamily ($\rho = 1$).} Under complete sampling $\rho = 1$ and fixed $N = n \ge 1$, swapping speciation and extinction $(\lambda, \mu) \mapsto (\mu, \lambda)$ preserves the unplaced occurrence law if and only if $\lambda(t)/\mu(t) \equiv c$ is constant on $[0, R]$, in which case $C^* = C/c \in (0, 1)$ automatically (distinguished immediately if $c \ne 1$ when $N$ is random).}
+
+\begin{proof}
+\emph{Part (a).} Given $N = n$, we have $V(t) - 1 \sim \mathrm{Bin}(n-1, X)$, and $\psi(t)Y(t)$ given $V(t) = v$ has MGF $D_t(s)^{-(v+1)}$. This yields (5.1). Since $\mathbb{P}(V=1, Y=0 \mid N=n) > 0$, the infimum of the support of $I(t)$ is $\phi(t)$.
+
+The zeros of $D_t(s) = 1 + q - q e^{\psi s}$ are the points $s_k$ in (5.2). There $z(s_k) = e^{\phi s_k} \ne 0$ and $X(t) > 0$, so the numerator $z[(1-X)D_t + Xz]^{n-1}$ equals $X^{n-1} z^n \ne 0$. Hence each $s_k$ is an uncancelled pole of exact order $n + 1$. By analytic continuation from $s = 0$ these poles determine $\psi(t)$ and $q(t)$, and the formulas in the statement then recover $X(t)$ for $n \ge 2$ and for $n = 1$.
+
+Conversely, suppose that we hold $(X, q, \phi, \psi)$ fixed and change $C$. This preserves $g = -X'$, which is the law of the visible split ages, and it preserves the hidden immigration rate $2L = 2qg/X$, the hidden birth rate $L$, and the hidden death rate $D = \lambda\mu/L$. The joint law of the visible tree and all unplaced occurrences given $N = n$ is therefore unchanged.
+
+\emph{Part (b).} The function $\rho = C/(C + q(0))$ is strictly increasing in $C$ when $q(0) > 0$, that is, when $\rho < 1$. It is identically $1$ when $q(0) = 0$, that is, when $\rho = 1$.
+
+\emph{Part (c).} Since the $C$-family is complete by part (a), a swap $(\lambda, \mu) \mapsto (\mu, \lambda)$ that preserves the law must preserve $L = \lambda(1-p) = \mu(1-p^*)$. Hence $1 - p^* = (\lambda/\mu)(1 - p)$ on $(0, R)$. Because $p$ and $p^*$ are $C^1$ on $(0, R)$, the ratio $\lambda/\mu = (1-p^*)/(1-p)$ is $C^1$ even if the rates are merely continuous. We substitute $p' = p(L-\mu)$ and $(p^*)' = p^*(L-\lambda)$ and obtain $(\lambda/\mu)'(1-p) = 0$, so $\lambda/\mu \equiv c$ is constant.
+
+Conversely, let $\lambda/\mu \equiv c$. Then $p^* := 1 - c(1-p)$ solves $(p^*)' = p^*(L-\lambda)$ with $p^*(0) = 1$, and it preserves $L$. It also satisfies $(\log(b^*/b))' = \mu - \lambda = b^* - b$, so
+\[
+\frac{f^*}{f} = \frac{b^*}{b}\exp\Big(-\int_0^t (b^* - b)\Big) \equiv \frac{1}{c}.
+\]
+This preserves $X$ and $q$, with $C^* = H^*(R) = C/c \in (0, 1)$.
+\end{proof}
+
+Theorem~4(c) is the analogue, for unplaced occurrences, of the constant-ratio swap invariance that Lim et al.~\cite{Lim26} proved for unresolved single-rate FBD trees at $\rho = 1$. In our setting the swap is one discrete involution inside a continuous family with parameter $C \in (0, 1)$. Even the full visible tree of the living species does not remove this family once $N$ is conditioned to a fixed value.
+
+\section{Minimax Risk at Fixed Coverage}\label{sec:minimax}
+
+We now turn to estimation. Fix a horizon $R > 0$, an interior target age $t_0 \in (0, R)$, and a smoothness $s > 0$. For integer $s$, we understand the H\"older-$s$ class as the class of functions with a Lipschitz $(s-1)$-st derivative. Let $\mathcal{F}_s$ be the class of parameter tuples $(\lambda, \mu, \phi, \psi, \rho)$ such that $\lambda, \mu$ lie in a bounded positive H\"older-$s$ ball, $\phi, \psi$ lie in a bounded positive H\"older-$(s+1)$ ball, and $\rho \in [\rho_{\min}, 1]$ with $\rho_{\min} > 0$. All four functions are uniformly bounded above and uniformly bounded away from zero on $[0, R]$. We observe $m$ independent surviving founders that share $(\lambda, \mu, \phi, \psi, \rho)$ and the horizon $R$.
+
+\medskip\noindent\textbf{Theorem 5 (Exact Fixed-Coverage Minimax Risk).} \emph{Assume $\mathcal{F}_s$ contains a strictly interior constant-rate model with common recording rate $\phi \equiv \psi \equiv \gamma > 0$ and $\rho \in (\rho_{\min}, 1)$. Then the pointwise minimax expected absolute error at $t_0$ for estimating either $\lambda(t_0)$ or $\mu(t_0)$ satisfies:}
+\begin{equation*}
+\inf_{\hat\theta} \sup_{\mathcal{F}_s} \mathbb{E}\big|\hat\theta - \theta(t_0)\big| \asymp m^{-s/(2s + 3)}, \qquad \theta \in \{\lambda, \mu\}. \tag{6.1}
+\end{equation*}
+\emph{Specifically:}
+\begin{enumerate}
+\item \emph{(Upper bound): Achieved by a one-dimensional kernel separated-pair estimator using only the binary bit $N = 1$ versus $N > 1$ and unplaced dates (and equally achieved for $m$ retained founders under zero-truncation $F > 0$ using the four categories $N \in \{1, 2, 3, \ge 4\}$ of Theorem 3(b)), with bandwidth $h \asymp m^{-1/(2s+3)}$.}
+\item \emph{(Lower bound): Holds even when all exact fossil dates, the full extant count $N$, and a known constant equal recording rate $\phi \equiv \psi \equiv \gamma$ are observed (and transfers with identical rate to zero-truncated archives $F > 0$).}
+\end{enumerate}
+
+The proof is in Appendix~\ref{app:fixedcov}. We describe its two halves here.
+
+\emph{Upper bound.} We estimate the means and the separated-pair covariances near $t_0$ with a kernel of bandwidth $h$ and insert them into the inversion formulas of Theorem~1(c). By Lemma~2.1, the rates $\lambda$ and $\mu$ involve only first derivatives of $X$ and $q$. The curves that we smooth are H\"older-$(s+1)$, so one derivative of them is estimated with bias $O(h^s)$ and stochastic error $O((mh^3)^{-1/2})$. The two balance at $h \asymp m^{-1/(2s+3)}$, which gives the rate $m^{-s/(2s+3)}$.
+
+\emph{Lower bound.} We take constant rates and speed up and slow down the demographic clock near $t_0$: both rates are multiplied by $1 + \theta\dot{d}$ with $\theta \in [0, 1]$, where $d$ is a bump of height $h^{s+1}$ and width $h$ whose derivative at the target age is of order $h^s$. Since $\dot{d}$ has integral zero, the law of $N$ does not change at all, while $\lambda(t_0)$ and $\mu(t_0)$ move by an amount of order $h^s$. We then show that the likelihood of a founder's record changes only through $d$ itself and not through $\dot{d}$. This follows from an integration by parts, in which the commutator of the birth--death generator with the recording matrix appears. The squared Hellinger distance for one founder is therefore at most of order $\int d^2 \asymp h^{2s+3}$, and Le Cam's two-point method gives the matching rate. A comparison argument based on total positivity controls the commutator.
+
+\section{Sparse Recording}\label{sec:sparse}
+
+Fossils are usually rare. To model this, we let $\phi(t) = \varepsilon \phi_0(t)$ and $\psi(t) = \varepsilon \psi_0(t)$ with $0 < \varepsilon \le \varepsilon_0$, where the unscaled profiles $\phi_0, \psi_0$ lie in a bounded positive H\"older-$(s+1)$ ball with uniform positive lower and finite upper bounds. The bounds on the demographic rates and on $\rho$ are those of Section~\ref{sec:minimax}. We write
+\begin{equation*}
+I_0(t) := \phi_0(t)V(t) + \psi_0(t)Y(t), \qquad w_0(t) := \psi_0(t)q(t), \qquad I = \varepsilon I_0, \quad w = \varepsilon w_0.
+\end{equation*}
+Similarly, we write $O_0 := \phi_0 + 2w_0$, $G_0 := \phi_0 + w_0$, and $P_0 := X G_0$ for the unscaled first-moment functions.
+
+Before selection, a surviving founder has at least one find with probability $O(\varepsilon)$ and at least two finds with probability $O(\varepsilon^2)$. Only founders with two or more finds contribute pairs. This is why $m\varepsilon^2$ governs the experiment with $m$ surviving founders, including those without finds, and why $n_{\mathrm{rec}}\varepsilon$ governs the experiment with $n_{\mathrm{rec}}$ founders that have at least one find. Figure~\ref{fig:minimax-trunc} shows the resulting transition.
+
+\subsection{Extinction, Even Given the Entire Living Tree}
+
+\medskip\noindent\textbf{Theorem 6 (Sharp Sparse Extinction Boundary With or Without a Tree).} \emph{In the unknown two-curve sparse class with fixed $\varepsilon \in (0, \varepsilon_0]$ ($\varepsilon_0$ sufficiently small) allowing independent profile perturbations near a smooth interior baseline ($\rho < 1$), the pointwise minimax expected absolute error for estimating extinction $\mu(t_0)$ satisfies (up to multiplicative constants depending on the class, $t_0$, $R$, and windows):}
+\begin{equation*}
+\text{Surviving founders (}m\text{, incl. }F = 0\text{): } \Theta\!\left(\min\big\{1,\; (m\varepsilon^2)^{-s/(2s+3)}\big\}\right),
+\end{equation*}
+\begin{equation*}
+\text{Zero-truncated founders (}n_{\mathrm{rec}}\text{, }F > 0\text{): } \Theta\!\left(\min\big\{1,\; (n_{\mathrm{rec}}\varepsilon)^{-s/(2s+3)}\big\}\right). \tag{7.1}
+\end{equation*}
+\emph{The lower bounds hold even when the entire sampled living phylogeny is observed alongside all unplaced fossil dates (so bounded $m\varepsilon^2 = O(1)$ or $n_{\mathrm{rec}}\varepsilon = O(1)$ precludes uniform consistency for any estimator). The matching upper bounds require no tree---only $N = 1$ versus $N > 1$ in the surviving experiment (via Theorem 1(c)) and the four richness categories $N \in \{1, 2, 3, \ge 4\}$ in the zero-truncated experiment (via the sparse-safe second-difference law (4.3) of Theorem 3(c)).}
+
+For the lower bound we use the scaling family of Theorem~1(a). It multiplies $q$ and $L$ by a function $k$ and divides $\psi_0$ by $k$. We take $k = 1 + \theta d$, where $d$ is again a bump of height $h^{s+1}$ and width $h$, with $d(t_0) = 0$ and $d'(t_0) \ne 0$. Then $\mu(t_0)$ changes, while the law of the visible tree and all conditional means stay the same. The records with at most one find therefore carry almost no information about the perturbation, and the squared Hellinger distance for one founder is at most of order $\varepsilon^2\int d^2$. To prove this for records with any number of finds, we use normalized factorial moments of the hidden population, whose evolution does not depend on $k$. For the upper bound we apply the pair inversion of Theorem~1(c) to the unscaled moment curves; in the zero-truncated experiment we first undo the selection by means of (4.3). The proof is in Appendix~\ref{app:sparse}.
+
+\subsection{Speciation and Common Recording Without a Tree}
+
+In the perturbation above, $\lambda(t_0)$ does not change. To obtain a lower bound for speciation we need a different family, and we now assume that the visible tree is not observed. The next theorem also covers the case in which the two recording curves are equal but unknown.
+
+\medskip\noindent\textbf{Theorem 7 (Sharp Sparse Speciation and Common-Rate Boundaries Without a Tree).}
+\emph{(a) \textbf{Speciation Lower and Upper Bounds.} In the unknown two-curve sparse class of Theorem 6 (observing unplaced fossil dates and the full extant count $N$, without the visible tree), the pointwise minimax expected absolute error for estimating speciation $\lambda(t_0)$ separately satisfies the identical sharp laws (up to class constants):}
+\begin{gather*}
+\text{Surviving founders (}m\text{): } \Theta\!\left(\min\big\{1,\; (m\varepsilon^2)^{-s/(2s+3)}\big\}\right), \\
+\text{Zero-truncated (}n_{\mathrm{rec}}\text{): } \Theta\!\left(\min\big\{1,\; (n_{\mathrm{rec}}\varepsilon)^{-s/(2s+3)}\big\}\right). \tag{7.4}
+\end{gather*}
+\emph{(b) \textbf{Unknown Equal-Rate Submodel ($\phi \equiv \psi = \varepsilon\psi_0(t)$).} Restricting further to the common-recording submodel $\phi \equiv \psi = \varepsilon\psi_0(t)$ with unknown smooth $\psi_0(t)$ (still without observing the visible tree), the exact same matching sparse minimax boundaries (7.4) hold separately for both speciation $\lambda(t_0)$ and extinction $\mu(t_0)$.}
+
+The proof is again in Appendix~\ref{app:sparse}. For the lower bound in (a) we use the $X$-bump family of Theorem~1(a), which moves $\lambda(t_0)$ and preserves the law of $N$ and all conditional means. In the coordinate $z = X(t)$, the visible lineages of a founder with $N = n$ are one permanent line and $n - 1$ lines that enter at independent uniform positions. On each line the normalized factorial moments of the hidden population evolve by binomial thinning, with weights that depend only on the ratio of two values of $X$. This gives a bound for all product densities at once, and the squared Hellinger distance for one founder is again at most of order $\varepsilon^2\int d^2$. For (b) we adjust $q$ along with $X$ so that $\phi_0 = \psi_0$ is preserved. The same argument applies, because the thinning weights do not contain $q$.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_minimax_and_truncation_s027_v3.pdf}
+\caption{\textbf{What can be estimated if fossils are rare.}
+\textbf{(a)}~The minimax expected absolute error for $\lambda$ or $\mu$ at a fixed interior age, up to constants, if the rates have smoothness $s$ and the recording curves have smoothness $s + 1$ (Theorems~6 and~7). On the left the effective number of pairs stays bounded, and no estimator is uniformly consistent. If the two recording curves are unknown and unrelated, this is so for extinction even if the entire sampled living tree is observed. On the right the error goes to zero without a tree. Separated pairs of fossils attain the rate, with one bit of richness if founders without fossils are kept, and with four richness categories if they are missing.
+\textbf{(b)}~If we see only founders with at least one fossil, we have to estimate the share $a$ of founders that left one. We simulated $1{,}000{,}000$ founders for each recording level $\varepsilon$. The recurrence of Theorem~3(b) stays close to the true share, although the gap $C - d$ between its two roots shrinks from $0.430$ to $0.080$. The formula of Theorem~3(c), used here without regularization, is noisy. Inset: with the true retention factor, the absolute error of a covariance is $0.00124$ if we correct the raw moments, and $0.17065$ if we wrongly rescale the centered covariance ($m = 200{,}000$).}
+\label{fig:minimax-trunc}
+\end{figure}
+
+\section{Numerical Checks}\label{sec:numerics}
+
+We checked the formulas and the estimators numerically. The companion archive contains six analytical verification modules, a script for branching simulations on CPU and GPU, the numerical summaries, and documentation. The high-precision results are spot checks of residuals with 50--60 digits of working precision. They are not interval-arithmetic proofs.
+
+\subsection{Residuals and Negative Controls}\label{subsec:residuals}
+
+For each of the seven theorems we evaluated the main identities at selected parameters. Table~\ref{tab:residuals} in Appendix~\ref{app:numerics} lists the residuals. The algebraic identities hold to within $10^{-49}$. The checks that involve the numerical solution of differential equations, quadrature, or evaluation close to a pole agree to within the tolerance of those methods. We also ran six negative controls, in which we changed a construction on purpose, for example by choosing the wrong root of the quadratic in Theorem~1(c) or by rescaling centered covariances in Theorem~3(b). All six were rejected. Such controls show that the checks can detect these errors, but they do not prove that the arguments are correct.
+
+\subsection{Branching Simulations}\label{subsec:mc-gpu}
+
+On the CPU we simulated the branching process in continuous time. On the GPU we used a discretized conditional Markov grid, which allows much larger samples. All runs have fixed seeds. Appendix~\ref{app:numerics} describes the main settings and results, and the companion archive contains the programs. We mention three results.
+\begin{itemize}
+\item \emph{Pairs against triples.} With $m = 100{,}000$ surviving founders and a common recording curve, the pair shortcut gave algebraically valid estimates in 97.5\% of the bootstrap draws, and the third-moment formula of Remark~3.1 did so in 30.5\%.
+\item \emph{Undoing zero truncation.} With $m = 200{,}000$ founders, the absolute error of a covariance was $0.00124$ when we corrected the raw moments, as Theorem~3(b) requires. It was $0.17065$, about $138$ times as large, when we rescaled the centered covariance instead. To isolate this step we used the true retention factor, so the comparison does not include the error of estimating it.
+\item \emph{Information in sparse records.} We simulated $4{,}000{,}000$ founders on a GPU, with $1{,}000{,}000$ for each $\varepsilon \in \{1.0, 0.5, 0.25, 0.1\}$. The signal-to-noise ratio of the pair covariance grows roughly like $(m\varepsilon^2)^{1/2}$ (Figure~\ref{fig:gpu}(a)), which is the order that Theorems~6 and~7 suggest.
+\end{itemize}
+
+The simulations also show limits. Cells with the same value of $m\varepsilon^2$ can behave quite differently in finite samples. In the single run with $m = 10^6$ and $\varepsilon = 0.1$ the pair shortcut had no valid root. The second-difference formula (4.3), used without regularization on separated bands, was very noisy, and in one case it gave an estimate of the probability $a$ that is larger than $1$. In practice one should regularize it or use the likelihood over the full horizon.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_sparse_gpu_scaling_s027_v3.pdf}
+\caption{\textbf{How much pairs of fossils tell us in simulations.} We simulated four million founders with equal recording curves.
+\textbf{(a)}~The signal-to-noise ratio of the covariance of separated pairs, for four recording levels $\varepsilon$. It grows roughly like $(m\varepsilon^2)^{1/2}$ and reaches $30.44$ for $m = 10^6$ and $\varepsilon = 1$. One mean ratio is negative ($-0.23$ at $m = 10^3$, $\varepsilon = 0.10$) and cannot be shown on this scale.
+\textbf{(b)}~The median absolute error of the estimated recording rate among the runs with a valid solution, measured against the target value $0.9621$ for the fixed bands after division by $\varepsilon$. There is a single run in each cell with $m = 10^6$. The estimate from pairs assumes $\phi \equiv \psi$, and the estimate from triples does not. In most cells the pairs have the smaller error, for example $0.0141$ against $0.1022$ at $m\varepsilon^2 = 10^6$. At $m\varepsilon^2 = 25{,}000$ they are slightly worse ($0.252$ against $0.233$), and for $m = 10^6$ and $\varepsilon = 0.10$ they give no valid solution.}
+\label{fig:gpu}
+\end{figure}
+
+\section{Comparison with Real Fossil Archives}\label{sec:pbdb}
+
+Our theorems are about an idealized experiment. To see how far real archives are from it, we looked at the study metadata of Lim et al.~\cite{Lim26} and at summaries of the Paleobiology Database (PBDB) for three clades and for a sample of Cenozoic mammals. The counts are in Table~\ref{tab:pbdb} in Appendix~\ref{app:pbdb}. We found four differences that matter.
+\begin{enumerate}
+\item \emph{One clade is not many founders.} A single clade such as Cetacea or Emydidae has $m = 1$, even if it has hundreds of fossil occurrences, so the regime $m \to \infty$ of our estimation theorems does not apply. If we coarsen such data to unplaced dates and condition on the living richness $N = n$, the one-parameter ambiguity of Theorem~4 appears, unless an incomplete sampling fraction $\rho < 1$ is known independently. We do not claim that Theorem~4 describes the richer likelihood of Lim et al., in which species intervals are assigned to clades.
+\item \emph{Occurrences are not species intervals.} Our theorems concern Poisson occurrence times along lineages. Analyses with the unresolved FBD process often use one interval per fossil species instead; for Cetacea there are $535$ fossil species and $6{,}299$ PBDB occurrences. The dates also come with stratigraphic intervals of several million years (median $1.8$--$4.9$ Myr), and occurrences from the same collection are clustered.
+\item \emph{Lineages without finds are missing.} Databases that list only what was found omit lineages with $F = 0$, and they are not unbiased samples of surviving founders. If recording is sparse, Theorems~6 and~7 show that uniform consistency is impossible as long as $m\varepsilon^2 = O(1)$, or $n_{\mathrm{rec}}\varepsilon = O(1)$, unless one adds stronger parametric or external constraints on $(\phi, \psi)$.
+\item \emph{Founder ages differ.} A common unknown founder age $R$ can be identified from the upper end of the support of the fossil dates. The probability that none of the $m$ founders has a find in the oldest $h$ units of the horizon is at most $\exp\!\left(-m\int_{R-h}^{R} \phi(t)\,dt\right)$, because each founder has at least one visible lineage at every age. This bound decreases exponentially in $mh$ at fixed coverage and in $\varepsilon mh$ under sparse recording. If the founder ages are unobserved and vary between clades, the data follow an unknown mixture over founder ages, which is a different problem (see Open Question~10.3).
+\end{enumerate}
+
+\section{Discussion}\label{sec:discussion}
+
+Louca and Pennell~\cite{LP20} showed that trees of living species do not determine the rates of speciation and extinction. Our results show that fossil dates resolve this ambiguity even if nobody knows where the fossils belong on the tree. One bit of living richness, the first moments, and the covariances of separated pairs are enough for arbitrary and possibly unequal recording curves (Theorem~1). The rates remain identifiable if $N$ is discarded, through moments of order at most $8$, or at most $24$ under zero truncation (Theorems~2 and~3).
+
+Identifiability does not mean that the rates are easy to estimate. Under sparse recording the worst-case information comes from pairs of fossils, and the minimax risk is $\Theta(\min\{1, (m\varepsilon^2)^{-s/(2s+3)}\})$, with $n_{\mathrm{rec}}\varepsilon$ in place of $m\varepsilon^2$ if only founders with finds are seen. If the two recording curves are unknown and unrelated, this holds for extinction even if the full living tree is observed. Without a tree it holds for both speciation and extinction, even if the recording curves are equal but unknown.
+
+Several problems remain open.
+
+\subsubsection*{Open Question 10.1 (Sparse rates with a known recording profile, or with equal recording and a visible tree)}
+Theorem~7(b) settles the sparse rate for unknown equal recording $\phi \equiv \psi = \varepsilon\psi_0(t)$ without a visible tree, and Theorem~6 settles extinction with a visible tree and two unknown recording curves. What is the sharp sparse minimax rate as $\varepsilon \to 0$ in the following two cases? (a) The common recording profile $\phi_0(t) = \psi_0(t)$ is known, and the scale $\varepsilon$ is either unknown or known as well. (b) The entire visible tree of the living species is observed together with unplaced dates, under unknown equal recording $\phi \equiv \psi = \varepsilon\psi_0(t)$.
+
+\subsubsection*{Open Question 10.2 (Sharp constants and the use of all richness strata)}
+Our upper bounds attain the exact minimax exponent with only $N = 1$ versus $N > 1$, or with four categories under zero truncation, and with flat anchor intervals $U$ and $W$. The constants can be large for finite cohorts if the anchor covariance $K$ is small. What is the sharp asymptotic minimax constant for pointwise estimation of the rates? Which smoothly weighted functional of separated pairs minimizes the variance over all strata $n \ge 1$ and still avoids coincidences on the diagonal?
+
+\subsubsection*{Open Question 10.3 (Unobserved founder ages that differ)}
+We assume that the $m$ founders share a common origin age $R$, or a common horizontal cut across an older tree. Suppose instead that independent clades have unknown origin ages $R_i \sim \Pi$ with an unknown mixing distribution $\Pi$. Under what conditions on $\Pi$ and $(\phi, \psi)$ are $(\lambda, \mu, \phi, \psi, \rho)$ jointly identifiable from unplaced fossil occurrences and living counts?
+
+\subsubsection*{Open Question 10.4 (Stratigraphic intervals and shared collections)}
+Real PBDB occurrences have stratigraphic age intervals of several million years (median $1.8$--$4.9$ Myr) and cluster within geological collections. How does interval censoring of width $\Delta$ change the inversion of the separated-pair covariance and the minimax boundary $\Theta((m\varepsilon^2)^{-s/(2s+3)})$?
+
+\subsubsection*{Conjecture 10.5 (The minimax rate without counts)}
+By Theorem~2, unplaced fossil dates alone identify $(\lambda, \mu, \phi, \psi, \rho)$ through intensity moments of order at most $8$, even if $N$ is discarded completely. By Theorem~5, the single bit $N = 1$ versus $N > 1$ is enough for the optimal rate $m^{-s/(2s+3)}$. In the third-moment formula of Remark~3.1 only one of the three fossils has to be localized near the target age, as for pairs, so moments of third order need not by themselves lead to a slower exponent. We conjecture that over the same class $\mathcal{F}_s$ the minimax expected absolute error for $\lambda(t_0)$ or $\mu(t_0)$ becomes strictly slower than $m^{-s/(2s+3)}$ if $N$ is discarded completely. We do not know the exact exponent in that case.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+
+\appendix
+\makeatletter
+\renewcommand{\@seccntformat}[1]{\ifnum\pdfstrcmp{#1}{section}=0 Appendix~\fi\csname the#1\endcsname\quad}
+\makeatother
+
+\section{Proofs of the Two Lemmas and of Remark 3.1}\label{app:lemmas}
+
+\begin{proof}[Proof of Lemma 2.1]
+From $q = (1 - p)B/p$ we obtain $p = B/(B + q)$, $b = f/(1 - H) = Cg/(1 - C + CX)$, and $L = qf/(C - H) = qg/X$. We differentiate $\log B = \log C + \log X - \log(1 - C + CX)$ and find $B'/B = -g/X + b$. We then differentiate $\log p = \log B - \log(B + q)$, which gives
+\begin{equation*}
+\frac{p'}{p} = (1 - p)\frac{B'}{B} - \frac{q'}{B + q} = (1 - p)\left(-\frac{g}{X} + b\right) - \frac{q'}{B + q}.
+\end{equation*}
+Here $p'/p = \lambda - \mu - b = L - \mu$, and $1/(B + q) = (1 - p)/q = L/(\lambda q) = g/(\lambda X)$. Therefore
+\begin{equation*}
+\frac{q'}{B + q} = \frac{g q'}{\lambda X}, \qquad (1 - p)\left(\frac{g}{X} - b\right) = \frac{L}{\lambda}\left(\frac{g}{X} - \lambda + L\right) = \frac{q g^2}{\lambda X^2} - L + \frac{q^2 g^2}{\lambda X^2}.
+\end{equation*}
+Hence $\mu = L - p'/p = \frac{1}{\lambda}\left[\frac{q' g}{X} + \frac{q(1+q)g^2}{X^2}\right]$, which is (2.1). We have not differentiated $\lambda$ or $f$.
+
+For the converse we reverse the same algebra step by step. We have $H' = Cg = b(1 - H)$, so $B = (C - H)/(1 - H)$ satisfies $B'/B = -g/X + b$. Then $p = B/(B + q) = b/\lambda$ satisfies $p'/p = L - \mu = (\lambda - \mu) - \lambda p$ with $p(0) = C/(C + q(0))$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma 2.2]
+\emph{The visible tree.} Conditional on leaving at least one sampled descendant, a visible lineage splits into two successful daughters at rate $\lambda p^2 / p = b(t)$. The splitting lineage is uniform among those currently present, so the topology carries no information about the rates. In chronological order, the $k$-th of the $n - 1$ splits contributes the hazard $k b(t_k)$, and the survival factors without a split multiply over all branches to $\exp(-\int_0^R b)\prod_{i=1}^{n-1}\exp(-\int_0^{t_i} b)$. The product of the factors $k$ is $(n - 1)!$. The joint density of the ordered split ages $0 < t_{n-1} < \dots < t_1 < R$ is therefore $(n - 1)!(1 - C)\prod_{i=1}^{n-1} f(t_i)$. We integrate it and obtain both $\mathbb{P}(N = n \mid N > 0) = (1 - C)C^{n-1}$ and the i.i.d.\ density $f/C = g$ of the unordered split ages.
+
+\emph{The hidden lineages.} A visible lineage produces a hidden (unsuccessful) daughter at rate $2\lambda p(1 - p)/p = 2L(t)$. The other daughter is successful and continues with the original conditional law, independently of the failed daughter. By competing hazards, hidden lineages therefore immigrate as independent Poisson processes of rate $2L(t)$ along the realized visible branches. Each hidden lineage branches at rate $L(t)$ and dies at the interior rate $D(t) = \mu/(1 - p)$, where we take limits at the endpoint $t = 0$ if $\rho = 1$.
+
+\emph{The joint law at age $t$.} We first condition on $N > 0$ only. Let $F$ be the probability generating function (PGF) of the population at age $t$, started from one lineage at age $y$. It solves the backward equation $\partial_y F = \mu - (\lambda + \mu)F + \lambda F^2$ with $F(t) = z$. The substitution $1/(1 - F)$ makes this equation linear, so $F$ is a fractional-linear function of $z$ at $y = R$. Hence the total population at age $t$, given that it is not extinct at $t$, is geometric with some successive ratio $\alpha_t \in [0, 1)$, and $\alpha_R = 0$ because the initial population is $1$. Independent thinning with success probability $p(t)$ gives the joint weights $\binom{v+h}{h}[\alpha_t p(t)]^v [\alpha_t(1 - p(t))]^h$. So $Y(t)$ given $(V(t) = v, N > 0)$ is negative binomial of shape $v + 1$ with parameter $q = \alpha_t(1 - p)/(1 - \alpha_t(1 - p))$. The ratio of the geometric law of $V(t)$ is $\alpha_t p / (1 - \alpha_t(1 - p)) = B(t)$, and this recovers $q = (1 - p)B/p$. Since $N$ depends only on the successful subtrees, conditioning further on $N = n$ does not change the law of $Y(t)$ given $V(t) = v$. Finally we take expectations in $I = \phi V + \psi Y$ and obtain (2.3).
+\end{proof}
+
+\begin{proof}[Derivation of the formulas in Remark 3.1]
+We work on $N = 1$ and fix an age $t$ between the two anchor intervals, so that $W$ lies below $t$ and $U$ above it. Conditional on $Y(t)$, the anchor counts $F_U$ and $F_W$ are then independent, and their means are affine in $I(t)$ on any compact interior window. For the reversed direction this holds because the time-reversed rates are affine in $h$: we multiply the forward transition rates by ratios of adjacent negative binomial probabilities and obtain $(h + 2)D q/(1 + q)$ upward and $h L(1 + q)/q$ downward. Let $c_U$ and $c_W$ be the slopes of the two conditional means as functions of $I(t)$. We define the centered triple density by
+\[
+j(t)\,dt := \mathbb{E}[(F_U - \mathbb{E}F_U)(dF_t - m_1(t)\,dt)(F_W - \mathbb{E}F_W) \mid N = 1].
+\]
+Then $K = c_U c_W v$, $l(t) = c_U v$, $r(t) = c_W v$, and $j(t) = c_U c_W \kappa_3$. Hence $v(t) = l(t)r(t)/K$ and $J(t) = j(t)/K = \psi(1 + 2q)$. Since $v = 2\psi^2 q(1 + q)$, we have $J^2 - 2v = \psi^2$.
+\end{proof}
+
+\section{Proof of Theorem 3 (Zero-Truncated Archives)}\label{app:trunc}
+
+We first comment on the function $h(t) = 1 - \zeta(t)/(1 - p(t))$ of Theorem~3(b). It is the probability that a hidden immigrant which enters at age $t$ leaves at least one fossil. The extension $h(0) = 0$ is continuous even at $\rho = 1$. In that case the probability that a lineage at age $t$ fails to survive is of exact order $t$ since $\mu(0) > 0$, and the conditional Poisson exposure over $[0, t]$ vanishes as $t \to 0$ by the Cauchy--Schwarz inequality and the bounded second moments of the Yule process.
+
+\begin{proof}[Proof of Theorem 3]
+\emph{Part (a), at least one find.} At each interior age $t$ the intensity limits of positive order equal $\mathbb{E}[I(t)^k \mid N > 0]/a$. Two indistinguishable models with $r = \tilde{a}/a$ therefore satisfy $\tilde{M} = 1 - r + r M$ through degree $24$ at $s = 0$. With $A = 1/M$ and $\tilde{A} = 1/\tilde{M}$ this becomes $A - (1-r)A\tilde{A} - r\tilde{A} = 0$ through degree $24$. Since $A$ and $\tilde{A}$ each have at most $5$ exponentials (including the exponent $0$), the product $A\tilde{A}$ has at most $25$ exponents, which are sums of pairs. By Vandermonde independence the identity holds globally. As $s \to -\infty$ we have $M(s), \tilde{M}(s) \to 0$, because $I(t) \ge \phi(t) > 0$. This forces $r = 1$, and the claim reduces to Theorem~2.
+
+\emph{Part (a), at least $k$ finds.} We fix a finite partition of $[0, R]$ and generating arguments $z_i < 1$, and we evaluate the mixed-Poisson generating transforms at $z_i - x$ for $x \ge 0$. They extend analytically to these arguments through their Laplace representations. All retained probabilities of the two models agree up to one relative scale factor $r = \tilde a_k / a_k$. The difference of the rescaled full transforms therefore comes only from configurations with total count less than $k$, and it is a polynomial in $x$ of degree less than $k$. Both full transforms vanish as $x \to \infty$, because the integrated exposure is strictly positive. Hence the polynomial is identically zero. We evaluate at $x = 0$ and at $(1, \dots, 1)$ and obtain $r = 1$. If we now vary the partition, we recover the full untruncated point process.
+
+\emph{Part (b).} A visible edge from age $x$ to age $y$ has no direct fossils and no fossils from hidden immigrants with probability $Q(x)/Q(y)$. When we multiply over all edges of a visible tree with $n$ tips, the internal endpoints cancel, and $Q(R)\prod_{i=1}^{n-1} Q(t_i)$ remains. We average over the i.i.d.\ split ages $t_i \sim g$ and obtain $\mathbb{P}(F = 0 \mid N = n) = u\,\eta^{n-1}$. We then sum $(1-C)C^{n-1}(1 - u\eta^{n-1})$ over $n > j$ and divide by $a$. This yields (4.2) and $S_0 S_2 - S_1^2 = -A_0 B_0(C-d)^2 < 0$. The omitted founders contribute $0$ to raw moments of positive order, so
+\[
+\mathbb{E}[\Phi \mid N=n] = (1 - u\eta^{n-1})\,\mathbb{E}[\Phi \mid N=n, F>0]
+\]
+for every product $\Phi$ of fossil counts, or of their falling factorials, that has positive degree and therefore vanishes if $F = 0$. This relation is false for centered covariances, which shift by a product of means.
+
+\emph{Part (c).} We have $y_j = \frac{(1-C)C^{j-1}}{a}[\int_0^R O + (j-1)\int_0^R P]$. With $z = \int P / \int O > 0$ this gives $y_2/y_1 = C(1 + z)$ and $y_3/y_1 = C^2(1 + 2z)$. Hence $C^2 y_1 - 2Cy_2 + y_3 = 0$ with $C < y_2/y_1$, which selects the negative square root in (4.3). Because the omitted founders contribute zero, we also have
+\[
+U_j(S) = \frac{1}{a}[O(S) + (j-1)P(S)], \qquad V_j = \frac{1}{a}[K_j(U,W) + m_j(U)m_j(W)].
+\]
+By Theorem~1(b), $K_j(U,W)$ is affine in $j$, so $K_3 - 2K_2 + K_1 \equiv 0$. What remains is
+\[
+V_3 - 2V_2 + V_1 = \frac{2}{a}P(U)P(W) = 2a\big(U_2(U)-U_1(U)\big)\big(U_2(W)-U_1(W)\big).
+\]
+This proves (4.3), and the same computation with falling factorial moments over the full horizon proves the last formula of the theorem.
+\end{proof}
+
+\section{Proof of Theorem 5 (Fixed Coverage)}\label{app:fixedcov}
+
+\subsection{Upper Bound: Uniform Margins}
+
+All rate balls have uniform positive lower bounds and finite upper bounds. By Lemma~2.1, the backward differential equations, and repeated multiplication and integration, the functions $p$, $H$, and $q = (1 - p)B/p$ are uniformly H\"older-$(s+1)$ on compact interior intervals. We never differentiate $\lambda$ here. Since $H(0) = 0$, positive lower bounds on $H$ hold only on intervals bounded away from age $0$.
+
+On the fixed horizon $[0, R]$, $p$ is at least $\rho_{\min}$ times the probability of no birth or death over $[0, R]$. The probability of death before birth is positive, and it bounds $1 - p$ from below away from age $0$. Consequently $C$ and $1 - C$ are bounded below, $g = f/C$ is bounded above and away from zero, $X$ is comparable to $R - t$, and $q$ is comparable to $X$ away from $t = 0$.
+
+We fix a reference age $t_{\mathrm{ref}} \in (t_0, R)$ so close to $R$ that $b_0(t_{\mathrm{ref}}) < G(t_{\mathrm{ref}})^2$ with a uniform positive margin. This is possible since $b_0 = O(R - t)$ and $G \ge \inf\phi > 0$. We also fix compact bands $W \subset (0, t_0)$ and $U \subset (t_{\mathrm{ref}}, R)$ of positive length, with strict gaps between $W$, $t_0$, $t_{\mathrm{ref}}$, $U$, and the endpoints. At $t_{\mathrm{ref}}$ the discriminant of the quadratic is $X^2(G^2 - b_0)^2$, and at $t_0$ the second discriminant is $\phi^2$. Hence every denominator that we need, including $C$, $1 - C$, $K$, $l$, $r$, $w$, and both discriminants, has a uniform positive lower bound on $\mathcal{F}_s$. These constants need not be large numerically. Under zero truncation, bounded exposure and the lower bound on visible recording give uniform positive margins for $u$, $\eta$, their complements, $C - d$, and $|S_0 S_2 - S_1^2| = A_0 B_0 (C - d)^2$ in the same way.
+
+\subsection{Upper Bound: The Kernel Estimator}
+
+For the derivative order $i \in \{0, 1\}$, let $K_i$ be a bounded signed kernel supported on $[-1, 1]$ with $\int u^j K_i(u)\,du = i!\,\mathbf{1}\{j = i\}$ for $0 \le j \le \lceil s + 1 \rceil - 1$. Such a kernel is obtained by inverting the positive-definite Gram matrix of the monomials. We use the weights $g_h(t) := h^{-1-i} K_i((t - t_0)/h)$ with $h$ so small that $\mathrm{supp}(g_h)$ is disjoint from $U$ and $W$.
+
+The estimator is built in the following order. We form empirical averages of $\int g_h\,dF$, $F_U \int g_h\,dF$, and $F_W \int g_h\,dF$ restricted to each observed size category, and divide by the empirical proportions of the categories. Under $F > 0$ we then undo the selection on raw moments by means of Theorem~3(b). Only after this step do we center the raw products.
+
+We next bound the errors. Conditional on the branching path and $N$, the Poisson increments over disjoint bands are independent. The conditional second moment of $\int g_h\,dF$ equals $\int g_h^2 I + (\int g_h I)^2$, which is $O(h^{-2i-1})$ times a quadratic polynomial in $\sup I$. At the reference age $t_{\mathrm{ref}}$ we use a kernel with $i = 0$. Multiplication by an independent anchor count $F_U$ or $F_W$ preserves the order $O(h^{-2i-1})$ in the bandwidth, now with a polynomial of degree $4$ in $\sup I$. All these population moments are uniformly bounded, since we can dominate the unconditioned population by a Yule process with the upper birth bound and divide by the uniform lower bound on the survival probability. By Taylor expansion the raw averages have bias $O(h^{s+1-i})$, and their stochastic expected absolute error is $O((m h^{2i+1})^{-1/2})$. Scalar proportions and anchor integrals cost only $O(m^{-1/2})$.
+
+On a fixed small neighborhood of the compact closure of the true moment vectors, the finite-dimensional inverse from Theorem~1(c) and Lemma~2.1 has uniformly bounded first derivatives. If the clipped estimates leave this neighborhood, we return a bounded fallback value. By Markov's inequality the errors then transfer linearly, and no sample splitting is needed. The choice $h \asymp m^{-1/(2s+3)}$ balances the bias $O(h^s)$ and the stochastic error $O((m h^3)^{-1/2})$ at $i = 1$. This proves the expected absolute risk $O(m^{-s/(2s+3)})$ for both $\lambda(t_0)$ and $\mu(t_0)$, and likewise for $m$ retained founders under $F > 0$.
+
+\subsection{Lower Bound: The Perturbation}
+
+We set $x_0 := R - t_0$ and work in chronological time $x \in [0, R]$. The constant positive rates give the generator $Q_{k,k+1} = \lambda_0 k$, $Q_{k,k-1} = \mu_0 k$, $Q_{k,k} = -(\lambda_0 + \mu_0)k$, and the diagonal recording matrix is $D_{kk} = \gamma k$. We perturb both demographic rates simultaneously by the factor $a_\theta(x) = 1 + \theta \dot{d}(x)$ with $\theta \in [0, 1]$. Here $d(x) = \eta h^{s+1}\beta((x - x_0)/h)$ for a smooth $\beta$ with compact support in $(-1, 1)$ and $\dot{\beta}(0) \ne 0$. Because $\int_0^R \dot{d}(x)\,dx = 0$, the law of $N$ at the present, and with it the survival probability, does not change. On the other hand, $\lambda(x_0)$ and $\mu(x_0)$ both shift by $\Theta(h^s)$.
+
+\subsection{Lower Bound: The Commutator Identity}
+
+Take a finite ordered fossil record $x_1 < \dots < x_k$ and a terminal count $n \ge 1$. The unconditioned joint density $J_\theta$ propagates the row $e_1^\top$ by the killed generator $a_\theta Q - D$ between dates, inserts $D$ at each date, and contracts against $G_R(j) = \mathbb{P}(\mathrm{Bin}(j, \rho) = n)$. We write $F(x)$ and $G(x)$ for the forward row and the backward column at time $x$, so that $FG = J_\theta$ away from the dates and $FDG = J_\theta$ at the dates.
+
+We first kill the process when it leaves the states $\{0, \dots, M\}$, and we retain the diagonal loss rate at $M$. On this finite state space we can differentiate in $\theta$ and obtain $\partial_\theta J_\theta^{(M)} = \int_0^R \dot{d}(x)\,F^{(M)}(x)QG^{(M)}(x)\,dx$. Because $Q$ commutes with $a_\theta Q$, we have $(F^{(M)}QG^{(M)})' = F^{(M)}[Q, D]G^{(M)}$ between dates. At each date $x_i$ the insertion of $D$ produces the jump $-F^{(M)}(x_i)[Q, D]G^{(M)}(x_i)$. Integration by parts between dates yields
+\begin{equation*}
+\partial_\theta J_\theta^{(M)} = \sum_{i=1}^k d(x_i)\,F^{(M)}(x_i)[Q, D]G^{(M)}(x_i) - \int_0^R d(x)\,F^{(M)}(x)[Q, D]G^{(M)}(x)\,dx.
+\end{equation*}
+We integrate this identity between any two parameter values $\theta_1, \theta_2$ before we let $M \to \infty$. For each fixed record with $k$ dates, every insertion of the generator grows at most linearly and changes the state by at most $1$. A continuation from $j + 1$ individuals is dominated by independent Yule families, so any fixed moment of its future supremum is at most $C_p(j + 1)^p$. Uniform Yule moments of the earlier population control the weights before the jump. By nonexplosion and dominated convergence, $J_\theta$ is absolutely continuous in $\theta$, and the untruncated \emph{commutator identity} holds almost everywhere:
+\begin{equation*}
+\partial_\theta J_\theta = \sum_{i=1}^k d(x_i)\,F(x_i^-)[Q, D]G(x_i^+) - \int_0^R d(x)\,F(x)[Q, D]G(x)\,dx. \tag{6.2}
+\end{equation*}
+
+\subsection{Lower Bound: Domination by Total Positivity}
+
+We next prove the uniform bound $|F[Q, D]G| \le c\,FDG$ on a fixed interior band that contains $\mathrm{supp}(d)$. We expand
+\[
+|F[Q, D]G| \le \gamma \sum_{j \ge 1} F_j j(\lambda_0 G_{j+1} + \mu_0 G_{j-1})
+\]
+and treat the two terms separately.
+\begin{itemize}
+\item \emph{Downward term.} Here $G_j \ge c_1 G_{j-1}$ because $\rho < 1$. Indeed, one extra lineage can persist alone, without fossils, and remain unsampled at $R$ with probability uniformly bounded below, and this leaves all other families unchanged.
+\item \emph{Upward term.} Let $F^0(x)$ be the killed forward row with all earlier date insertions omitted. Its backward Riccati equation for the PGF shows that $F^0$ is geometric on $j \ge 1$. The ratio $F^0_2/F^0_1$ is uniformly bounded below on the interior band, by the contribution of the paths with one birth, no death, and no fossil. Moreover, the transition kernels of killed nearest-neighbor birth--death processes are \emph{totally positive of order $2$}: every ordered $2 \times 2$ minor is nonnegative, as one sees by swapping the tails of two independent reversed trajectories at their first meeting. Propagation therefore preserves increasing likelihood ratios, and so does multiplication by the increasing diagonal $D_{jj} = \gamma j$ at each date. Hence $F_j/F^0_j$ is nondecreasing in $j \ge 1$, which gives $F_j \le c_2 F_{j+1}$ uniformly.
+\end{itemize}
+The two bounds together give $|F[Q, D]G| \le c\,FDG$.
+
+\subsection{Lower Bound: Conclusion}
+
+Between dates we have $FDG/J_\theta = \mathbb{E}[\gamma Z_x \mid \text{record}]$, where $Z_x$ is the population at time $x$, and at the dates we have $FDG = J_\theta$. We divide (6.2) by $J_\theta$ and obtain
+\[
+|\partial_\theta \log J_\theta| \le c\Big(\sum_{i=1}^k |d(x_i)| + \mathbb{E}\Big[\int_0^R |d(x)|\gamma Z_x\,dx \;\Big|\; \text{record}\Big]\Big).
+\]
+Given the path, $\mathbb{E}[(\sum |d(x_i)|)^2 \mid Z] = \int d^2 \gamma Z_x\,dx + (\int |d|\gamma Z_x\,dx)^2$. By Jensen's inequality and the Cauchy--Schwarz inequality, the posterior term has the same bound $O(\int d^2) = O(\eta^2 h^{2s+3})$. We integrate $\partial_\theta \sqrt{J_\theta}$ and find that the squared Hellinger distance for one founder is $O(\eta^2 h^{2s+3})$. With $h \asymp m^{-1/(2s+3)}$, tensorization of the Hellinger distance and Le Cam's two-point inequality yield the matching lower bound $\Omega(m^{-s/(2s+3)})$ for both $\lambda(t_0)$ and $\mu(t_0)$.
+
+It remains to treat zero-truncated archives. The event $F > 0$ has probability at least some $p_{\mathrm{ret}} > 0$. If we restrict the square-root densities to this event and renormalize, the $L^2$ distance increases by a factor of at most $2/\sqrt{p_{\mathrm{ret}}}$, by the triangle and reverse triangle inequalities. The same lower bound therefore holds for zero-truncated archives. This completes the proof of Theorem~5. \hfill$\square$
+
+\section{Proofs of Theorems 6 and 7 (Sparse Recording)}\label{app:sparse}
+
+\subsection{Theorem 6, Lower Bound: Hidden Factorial Moments}
+
+We apply the all-$n$ scaling perturbation $k_\theta(x) = 1 + \theta d(x)$ of Theorem~1(a), that is, $q \mapsto k_\theta q$, $L \mapsto k_\theta L$, and $\psi_0 \mapsto \psi_0/k_\theta$ with $X, C, \phi_0$ fixed. Here $d(x) = \eta h^{s+1}\beta((x - x_0)/h)$ is smooth with compact support, $|d| \le 1/2$, $\beta(0) = 0$, and $\dot{\beta}(0) \ne 0$. In age coordinates $k_\theta' = -\theta \dot{d}$, and $k_\theta(x_0) = 1$. At $t_0$ speciation is therefore unchanged, extinction shifts by the amount $\eta h^s |\dot{\beta}(0)| L/\lambda$, and the law of the entire visible tree is invariant.
+
+We condition on the full visible tree, whose lineage count $V(x)$ is then deterministic. We define the normalized factorial moments of the hidden population by $R_j(x, h) := (h)_j / q(x)^j$ with $R_0 \equiv 1$. By (2.2) we have $L = qr$ and $\dot{q} = L + (L - D)q$, and all dependence on $L$, $D$, and $\dot{q}$ cancels in the conditional generator $\mathcal{L}$:
+\begin{equation*}
+(\partial_x + \mathcal{L})R_j = -j r R_j + j(j - 1 + 2V)r R_{j-1}, \qquad I_0 R_j = (\phi_0 V + j\psi_0)R_j + w_0 R_{j+1}. \tag{7.2}
+\end{equation*}
+The generator in (7.2) is triangular with nonnegative off-diagonal entries. We start its integrated forward transition map strictly inside the horizon, before $\mathrm{supp}(d)$, and condition on the common earlier path; this avoids the value $q = 0$ at the founder. The map is then nonnegative and \emph{completely independent of $k_\theta$}. In the rule for multiplication by a mark, only $j\psi_0$ depends on $\theta$, and we have $|\partial_\theta \psi_{0,\theta}|/\psi_{0,\theta} \le 2|d|$, with $0\cdot\psi_0 = 0$ at $j = 0$. We iterate (7.2) from right to left for ordered mark times $t_1, \dots, t_j$. For $M_j := \mathbb{E}_\theta[\prod_{i=1}^j I_0(t_i) \mid V]$ this yields
+\begin{equation*}
+|\partial_\theta M_j(t_1, \dots, t_j)| \le 2\left(\sum_{i=1}^j |d(t_i)|\right) M_j(t_1, \dots, t_j), \qquad \partial_\theta M_0 = \partial_\theta M_1 = 0. \tag{7.3}
+\end{equation*}
+
+\subsection{Theorem 6, Lower Bound: The Hellinger Distance}
+
+We write the chronological integrals $\Lambda := \int_0^R I_0$, $U := \int_0^R |d| I_0$, and $Z := \int_0^R d^2 I_0$. For $j$ dates we set $\Pi := \prod_{i=1}^j I_0(t_i)$, $S := \sum_{i=1}^j |d(t_i)|$, and $L_j := \mathbb{E}[e^{-\varepsilon\Lambda}\Pi \mid V]$. The conditional density of records with $j$ points is then $\varepsilon^j L_j$ relative to the cube measure divided by $j!$, or equivalently for ordered times with Lebesgue measure. We expand $e^{-\varepsilon\Lambda}$ and apply (7.3). For $j \ge 2$ this gives
+\[
+|\partial_\theta L_j| \le 2\mathbb{E}[\Pi e^{\varepsilon\Lambda}(S + \varepsilon U) \mid V].
+\]
+Since $\partial_\theta M_0 = \partial_\theta M_1 = 0$, the bounds for $j = 1$ and $j = 0$ improve to $2\varepsilon\,\mathbb{E}[\Pi e^{\varepsilon\Lambda}(S\Lambda + U) \mid V]$ and $2\varepsilon^2\,\mathbb{E}[e^{\varepsilon\Lambda}\Lambda U \mid V]$.
+
+We need uniform integrability. For fixed $n$, the hidden upward rates are at most a constant times $Y + 2n$, so the hidden population and its immigration are dominated by a Yule process started from $2n + 1$ individuals. This justifies termwise differentiation uniformly in $\theta$ for small $\varepsilon$. After averaging over the visible tree, we compare with the unconditional Yule population from one ancestor, divided by the uniform lower bound on the survival probability. It bounds every fixed polynomial times $\exp(4\varepsilon\Lambda)$ uniformly if $\varepsilon_0$ is sufficiently small.
+
+For $j \ge 2$ we apply the Cauchy--Schwarz inequality with $\Pi^{1/2}e^{-\varepsilon\Lambda/2}$ and obtain
+\[
+(\partial_\theta L_j)^2/L_j \le 4\mathbb{E}[\Pi e^{3\varepsilon\Lambda}(S + \varepsilon U)^2 \mid V].
+\]
+We use $(S + \varepsilon U)^2 \le 2S^2 + 2\varepsilon^2 U^2$ and sum with the weights $\varepsilon^j/j!$. The $S^2$ part sums exactly to $\varepsilon Z(e^{\varepsilon\Lambda} - 1) + \varepsilon^2 U^2 e^{\varepsilon\Lambda}$, from the diagonal and the cross terms, and the remaining $\varepsilon^2 U^2$ part contributes at most $c\varepsilon^2 U^2 e^{\varepsilon\Lambda}$. For $j = 1$ we square, divide by $L_j$, and integrate against $\varepsilon$, which yields at most $c\varepsilon^3\mathbb{E}[e^{3\varepsilon\Lambda}(\Lambda^2 Z + \Lambda U^2) \mid V]$. For $j = 0$ we obtain at most $c\varepsilon^4\mathbb{E}[e^{3\varepsilon\Lambda}\Lambda^2 U^2 \mid V]$. In all three regimes we use $U^2 \le \Lambda Z$, $e^z - 1 \le z e^z$, and $Z \le (\sup I_0)\int d^2$. After averaging over the visible tree, the contributions are of orders $\varepsilon^2\int d^2$, $\varepsilon^3\int d^2$, and $\varepsilon^4\int d^2$, respectively.
+
+We integrate $\partial_\theta\sqrt{L_j}$ over $\theta$ and conclude that the squared Hellinger distance for one founder is $O(\varepsilon^2\int d^2) = O(\varepsilon^2 \eta^2 h^{2s+3})$. If $h$ is a small constant times $\min\{1, (m\varepsilon^2)^{-1/(2s+3)}\}$, we obtain the lower bound for surviving founders. The event $F > 0$ has probability at least $c\varepsilon$ by the lower bound on $\phi_0$. Restriction to this event and renormalization give a squared Hellinger distance $O(\varepsilon\int d^2)$ for one record, and hence the lower bound $\min\{1, (n_{\mathrm{rec}}\varepsilon)^{-s/(2s+3)}\}$ for zero-truncated archives.
+
+\subsection{Theorem 6, Upper Bound}
+
+\emph{Surviving founders.} We apply Theorem~1(c) to the unscaled moment curves. Before normalization, the second moments per founder of the single and the separated-pair kernel statistics are $O(\varepsilon h^{-2i-1})$ and $O(\varepsilon^2 h^{-2i-1})$. We divide the raw single estimates by $\varepsilon$ and the raw separated-pair estimates by $\varepsilon^2$, which gives variances of orders $O((m\varepsilon h^{2i+1})^{-1})$ and $O((m\varepsilon^2 h^{2i+1})^{-1})$. We choose $h \asymp (m\varepsilon^2)^{-1/(2s+3)}$, and we return a bounded estimate if $m\varepsilon^2$ is small. This proves the bound $O(\min\{1, (m\varepsilon^2)^{-s/(2s+3)}\})$ for both $\lambda(t_0)$ and $\mu(t_0)$.
+
+\emph{Zero-truncated founders.} Now there are $n_{\mathrm{rec}}$ retained founders and $a \asymp \varepsilon$ uniformly. We set $\xi := \varepsilon/a$. The quantities $U_j$ of (4.3) equal $\xi$ times the raw single measures of the baseline, and the $V_j$ equal $\varepsilon\xi$ times the raw pair measures of the baseline. We therefore recover the raw moments of the baseline if we divide $U_j$ by $\xi$ and $V_j$ by $\varepsilon\xi$ before centering. Pair second moments are $O(\varepsilon^2)$ before selection, and conditioning on $F > 0$ divides them by $a \asymp \varepsilon$, so the variance of the retained pairs is $O((n_{\mathrm{rec}}\varepsilon h^{2i+1})^{-1})$.
+
+It remains to estimate $C$ and $a$. The $y_j$ have estimators with bounded second moments, and $y_2/y_1 - C = C\int P_0/\int O_0$ is uniformly bounded away from zero, so $|\hat C - C| = O(n_{\mathrm{rec}}^{-1/2})$. Both factors in the denominator of (4.3) are $\xi$ times positive increments of the baseline, and $V_j/\varepsilon$ has error $O((n_{\mathrm{rec}}\varepsilon)^{-1/2})$. This yields $|\hat a/\varepsilon - a/\varepsilon| = O((n_{\mathrm{rec}}\varepsilon)^{-1/2})$. The transfer argument with uniform margins from Appendix~\ref{app:fixedcov}, with $h \asymp (n_{\mathrm{rec}}\varepsilon)^{-1/(2s+3)}$, now proves the upper bound for zero-truncated archives. This completes the proof of Theorem~6. \hfill$\square$
+
+\subsection{Theorem 7(a): The Perturbation and the Thinning Transition}
+
+In age coordinates let $d(t) = \delta h^{s+1}\beta((t - t_0)/h)$, where $\beta$ is smooth with compact support, $\beta(0) = 0$, and $\beta'(0) \ne 0$. We apply the $X$-bump $X_\theta = X + \theta d$ of Theorem~1(a) with the unscaled curves $(O_0, P_0, q, C)$ fixed. On the fixed interior band, the logarithmic derivatives in $\theta$ of $X_\theta$, $\phi_{0,\theta}$, $\psi_{0,\theta}$, and $w_{0,\theta}$ are bounded by $c|d(t)|$. Smoothness and the behavior at the endpoints are preserved for small $\delta$. At $t_0$ the function $g = -X'$ shifts by $-\delta h^s \beta'(0)$. This shifts $\lambda(t_0)$ by $-\delta h^s \beta'(0)[C/(1-C+CX) + q/X]$, and it shifts $\mu(t_0)$ by a nonzero multiple as well. Both the law of $N$ and every conditional mean $m_n(t)$ stay the same.
+
+We work in chronological order with the increasing coordinate $z = X_\theta(t) \in [0, 1]$. Given $N = n$, the visible lineages decompose into one permanent line, which starts at $z = 0$, and $n - 1$ independent arriving lines, whose entry positions are i.i.d.\ $\mathrm{Unif}[0, 1]$. If we allocate the hidden immigration of rate $2L$ independently across the active lines, we reproduce the exact generator of the total hidden population. The unscaled latent intensity is therefore the sum of $n$ independent contributions of lines. A line contributes zero before its entry and has the intensity $I_0^{\mathrm{line}} = \phi_0 + \psi_0 Y$ after it.
+
+On a single active line, we normalize the falling factorial moments further by $(j + 1)!$ and set $\tilde{R}_j(Y) := (Y)_j / [(j + 1)! q^j]$ with $\tilde{R}_0 \equiv 1$. From (7.2) with $V = 1$ we have $\frac{d}{d\log z}\mathbb{E}[\tilde{R}_j] = j(\mathbb{E}[\tilde{R}_{j-1}] - \mathbb{E}[\tilde{R}_j])$. We differentiate the binomial weights in $\log z_2$ at fixed $z_1$ and obtain the \emph{binomial-thinning transition}, which is exact, for $0 < z_1 \le z_2$ and $p := z_1/z_2 \in (0, 1]$:
+\begin{equation*}
+\mathbb{E}[\tilde{R}_j(Y_2) \mid Y_1] = \sum_{i=0}^j \binom{j}{i} p^i (1 - p)^{j-i} \tilde{R}_i(Y_1), \qquad I_0^{\mathrm{line}} \tilde{R}_j = (\phi_0 + j\psi_0)\tilde{R}_j + (j + 2)w_0 \tilde{R}_{j+1}. \tag{7.5}
+\end{equation*}
+
+\subsection{Theorem 7(a): The Bound for All Product Densities}
+
+Given $N = n$, we expand the $k$-point product density $M_{k,n} := \mathbb{E}_\theta[\prod_{i=1}^k I_0(t_i) \mid N = n]$ as a nonnegative sum over the assignments of the $k$ marks to the $n$ lines. A line without marks contributes $1$. A marked permanent line begins at its oldest mark $z_1$ with the initial sequence $f_j = 1$, from its $\mathrm{NB}(2, q)$ law. A marked arriving line contributes the arrival factor $z_1$ and the initial sequence $f_j = \int_0^{z_1} (1 - u/z_1)^j\,du/z_1 = 1/(j + 1)$. As we move toward the present, each mark applies the map $f_j \mapsto (\phi_0 + j\psi_0)f_j + (j + 2)w_0 f_{j+1}$, and each gap applies $B_j(p) := \mathbb{E}[f_D]$ with $D \sim \mathrm{Bin}(j, p)$. At the final mark we evaluate the index $0$, and only indices $\le k$ enter.
+
+Both initial sequences satisfy the inequality $f_{j+1} \ge f_j / 2$ for adjacent terms. Multiplication by a mark preserves it, because the coefficients increase with $j$, and binomial thinning preserves it as well, by the coupling $\mathrm{Bin}(j+1, p) = \mathrm{Bin}(j, p) + \mathrm{Bern}(p)$. For $D' \sim \mathrm{Bin}(j-1, p)$ we therefore have
+\begin{equation*}
+|p B_j'(p)| = j p\,\big|\mathbb{E}[f_{D'+1} - f_{D'}]\big| \le 3 j p\,\mathbb{E}[f_{D'+1}] \le 3 j B_j(p), \tag{7.6}
+\end{equation*}
+because $|f_{D'+1} - f_{D'}| \le f_{D'+1} + f_{D'} \le 3 f_{D'+1}$. For nonincreasing sequences the constant $3$ can be replaced by $1$. The bound (7.6) \emph{stays regular all the way to $p = 1$}, and this is the key point of the proof.
+
+For each gap we have $|\partial_\theta \log p| \le c(|d(t_i)| + |d(t_{i+1})|)$. Every subsequent operator is linear and positive, so it preserves componentwise domination. Each mark enters at most two gaps, its own mark, and at most one arrival factor $z_1$. When we sum the nonnegative allocations, we obtain
+\begin{equation*}
+|\partial_\theta M_{k,n}(t_1, \dots, t_k)| \le c(k + 1)\left(\sum_{i=1}^k |d(t_i)|\right) M_{k,n}(t_1, \dots, t_k), \qquad \partial_\theta M_{0,n} = \partial_\theta M_{1,n} = 0, \tag{7.7}
+\end{equation*}
+uniformly in $n$ and $k$. Here $\partial_\theta M_{1,n} = 0$ holds after summation over all $n$ lines.
+
+We now insert (7.7) into the expansion of the density with $j$ observed dates and $k$ integrated times. Because $j + k + 1 \le 2^{j+k}$, the factor $k + 1$ in (7.7) costs only a change from $\varepsilon$ to $2\varepsilon$ inside the derivative bound, which gives $\exp(2\varepsilon\Lambda)$, and an extra factor $2^j$. The Cauchy--Schwarz inequality against the likelihood denominator $\exp(-\varepsilon\Lambda)$ yields $\exp(5\varepsilon\Lambda)$. The square of $2^j$ changes the summation parameter for $j \ge 2$ from $\varepsilon$ to $4\varepsilon$, and the final exponential factor is $\exp(9\varepsilon\Lambda)$. It is uniformly integrable for sufficiently small $\varepsilon_0$, by the same comparison with a Yule process as for Theorem~6. The squared Hellinger distance for one founder is therefore $O(\varepsilon^2 \int d^2)$, and (7.4) follows for the surviving and the zero-truncated experiments. The upper bounds in (7.4) are those from the proof of Theorem~6, which cover $\lambda(t_0)$ as well.
+
+\subsection{Theorem 7(b): Unknown Common Recording}
+
+Let $\phi \equiv \psi = \varepsilon\psi_0(t)$ be unknown. We hold the unscaled curves $(O_0, P_0, C)$ fixed, perturb $X_\theta = X + \theta d$ as above, and set
+\begin{equation*}
+\phi_{0,\theta} = \psi_{0,\theta} = \frac{2P_0}{X_\theta} - O_0, \qquad q_\theta = \frac{O_0 - P_0/X_\theta}{2P_0/X_\theta - O_0}. \tag{7.8}
+\end{equation*}
+This perturbation has compact support. It preserves positivity, $m_n(t)$ for every $n \ge 1$, and all required bounds $O(|d|)$ on logarithmic derivatives. The coefficients of the normalized transition (7.5) do not contain $q$, so the whole argument of part (a) applies without change.
+
+At $t_0$, where $d(t_0) = 0$, direct differentiation gives $\partial_\theta q'|_{0} = (1 + 2q)(1 + q)d'(t_0)/X$ and $\partial_\theta g|_0 = -d'(t_0)$. We substitute these into $\lambda = g[C/(1-C+CX) + q/X]$ and $\lambda\mu = q' g/X + q(1+q)g^2/X^2$. The terms with $q' d'/X$ cancel, and we obtain
+\begin{equation*}
+\left.\partial_\theta \lambda(t_0)\right|_0 = -d'(t_0)\left[\frac{C}{1 - C + CX} + \frac{q}{X}\right] \ne 0, \qquad \left.\partial_\theta \mu(t_0)\right|_0 = \frac{(1 + q)^2 d'(t_0)}{X^2\big[C/(1 - C + CX) + q/X\big]} \ne 0, \tag{7.9}
+\end{equation*}
+This proves the sparse lower bounds for both speciation and extinction in the equal-rate submodel without a tree. The corresponding upper bound is attained by the formula $\phi = \psi = \sqrt{O^2 - 4b_0}$ of Theorem~1(c), which needs no reference age. This completes the proof of Theorem~7. \hfill$\square$
+
+\section{Numerical Results in Detail}\label{app:numerics}
+
+\subsection{Residuals and Negative Controls}
+
+Table~\ref{tab:residuals} lists the residuals and the negative controls that we described in Section~\ref{subsec:residuals}. The third column gives the number of digits carried in the computation. This is not a bound for the numerical error. The last column gives the residuals of the tested identities, and these are not certified error bounds either.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of high-precision analytical residual spot-checks (50--60 digits of working precision) and six negative controls in the companion numerical verification archive. Precision bottlenecks for intermediate-precision entries ($10^{-17}$, $10^{-10}$) reflect ODE/quadrature step sizes and nearby-argument truncation rather than algebraic mismatch.}\label{tab:residuals}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.18\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.29\textwidth} @{}}
+\toprule
+\textbf{Theorem / Module} & \textbf{Checked Identity / Experiment} & \textbf{Precision / Method} & \textbf{Observed Residual / Result} \\
+\midrule
+Theorem~1 (Order-1 vs.\ Order-2 \& Pair Inverse) & Riccati ODE, Section~\ref{sec:order} integral, affine eq.~(3.3), 1-bit $\Delta$~(3.4) & 60-digit working precision & $< 1.76 \times 10^{-61}$ ($0.00$ on exact identities) \\
+\addlinespace[4pt]
+Theorem~1 (Order-1 Failure) & All-$n$ scaling twin ($q \mapsto kq, \psi \mapsto \psi/k$) \& $X$-bump & 60-digit working precision & $\max \|m_n^* - m_n\| = 0.00$ on tested $n$; $\Delta\lambda = 0.221$, $\Delta\mu = 0.277$, $\Delta K_1 = 0.0535$ \\
+\addlinespace[4pt]
+Theorem~1 (Pair-Only Inversion) & Full unequal $(\phi,\psi)$ recovery ($\rho = 0.7$ and $\rho = 1.0$) & 60-digit working precision & $9.25 \times 10^{-50}$ ($\rho = 0.7$); $1.40 \times 10^{-60}$ ($\rho = 1.0$); equal-rate $1.56 \times 10^{-61}$ \\
+\addlinespace[4pt]
+Theorem~2 (Count-Free 5-Exp MGF) & Direct geometric--NB sum vs.\ closed~(4.1); Prony moments $0\dots 8$ across 5 regimes (incl.\ zero-const $\phi = 2\psi, q = 1/2, B = 1/6$) & 60-digit working precision & Direct vs.\ closed $8.23 \times 10^{-57}$; all 5 Prony recoveries $\le 1.12 \times 10^{-51}$ (zero-const $1.08 \times 10^{-56}$; $\phi = \psi$: $9.05 \times 10^{-59}$) \\
+\addlinespace[4pt]
+Theorem~3 (Zero-Truncated Archives) & $h(t)$ ODE vs.\ $1 - \zeta/(1-p)$; tail $S_j$ \& 4-cat recovery; algebraic sparse 2nd-diff~(4.3) at $\varepsilon = 10^{-4}$; raw vs.\ centered rescaling & 60-digit working precision (ODE/quadrature for $h$) & $h(t)$ $1.28 \times 10^{-17}$ (ODE/quad.\ tol.); 4-cat $3.88 \times 10^{-58}$; sparse $C$ $2.33 \times 10^{-61}$, $a$ $1.10 \times 10^{-61}$; raw unbias $1.46 \times 10^{-62}$ vs.\ centered error $2.32 \times 10^{-2}$ \\
+\addlinespace[4pt]
+Theorem~4 (Fixed-$n$ Poles \& Swap) & $M_n(s)$ ($n = 1, 2, 3, 5$); leading Laurent coeff.\ near order-$(n+1)$ poles~(5.2); $\rho < 1$ vs.\ $\rho = 1$ $C$-family; swap $C^* = C/c$ & 60-digit working precision (nearby-argument evaluation) & $M_n$ $3.14 \times 10^{-61}$; Laurent rel.\ err.\ $4.68 \times 10^{-18}$ (nearby-arg.\ tol.); $\rho$-pinning $0.00$; swap $3.11 \times 10^{-61}$ \\
+\addlinespace[4pt]
+Theorems~5--7 (Minimax \& Sparse) & Commutator eq.~(6.2); Karlin $2 \times 2$ minors \& monotone $F_j/F^0_j$; sparse triangular ODE~(7.2) $k$-indep.\ \& $\partial_\theta M_0 = \partial_\theta M_1 = 0$ & 50-digit working precision (ODE/quad.\ for commutator) & Commutator $9.75 \times 10^{-10}$ (ODE/quad.\ step tol.); $\min 2 \times 2$ minor $+1.04 \times 10^{-19}$; monotone inc.\ $+0.126$; triangular ODE $2.63 \times 10^{-46}$; $\|\partial_\theta M_j\|/\text{bound} = 0.011$~\mbox{$(j=2)$}, $0.029$~\mbox{$(j=3)$} \\
+\addlinespace[4pt]
+Negative Controls \& Numerical Reproducibility & Wrong quadratic root; positive Hankel det; centered rescaling; wrong $C$ in swap; analytical $\phi$-bump check breaking $\partial_\theta M_1 = 0$; negative off-diag.\ breaking Karlin TP & Companion archive \& independent BLAS implementations & 6/6 intentionally misspecified constructions rejected; independent BLAS implementations agree within $6.511 \times 10^{-8}$ across 11 Monte Carlo fields \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Settings and Results of the Branching Simulations}
+
+The continuous-time simulations use fixed seeds and the separated bands $U = [1.10, 1.95]$, $\text{MID} = [0.80, 1.00]$, and $W = [0.05, 0.70]$. Independent BLAS implementations reproduce all $11$ summary fields to within $6.511 \times 10^{-8}$.
+\begin{itemize}
+\item \emph{Pairs against third moments} ($m = 100{,}000$ surviving founders, exact common curve $\phi \equiv \psi$, $\rho = 0.70$, $200$ bootstrap draws). The pair-only inversion gave 97.5\% algebraically valid draws and $\hat\phi_{\text{pair}} = 0.9788$. The plug-in target for the finite bins is $0.9621$, and the true mean is $\bar\phi = 0.9686$. The conditional bootstrap SE among the valid draws was $0.235$. The third-moment (skewness) inversion, which does not assume $\phi \equiv \psi$, had 30.5\% valid draws and a conditional bootstrap SE of $0.441$.
+\item \emph{Zero-truncated archives} ($m = 200{,}000$ founders, intermediate recording $\phi_0 = \psi_0 = 0.35$). The empirical ascertainment $a$ and the richness tails $S_1, S_2, S_3$ agreed with the theory ($z_a = -0.20$, $\max |z_{S_j}| = 0.87$). The second-difference estimator with falling factorial moments over the full horizon (Theorem~3(c)) achieved $|\hat a - a| = 0.00946$, and the tail recurrence with four categories had error $0.132$ in this simulation. To isolate the step that undoes the selection, we used the true retention factor $1 - u$ of the population. The absolute error of the covariance was then $0.00124$ for raw moments and $0.17065$ for rescaled centered covariances, a ratio of $0.17065387 / 0.00123662 = 138.00$.
+\item \emph{Twin models} ($m = 100{,}000$). Two models related by the all-$n$ scaling were statistically indistinguishable in the conditional means $m_1, m_2, m_3$ ($|z| \in \{0.14, 1.33, 0.26\}$) and clearly separated at second order ($z = -3.71$ for $K_1$). Two models related by the fixed-$n$ change of $C$ differed by $0.2415$ in $\mathbb{P}(N > 1)$ and were statistically matched given $N = 1$ ($z = +1.29$ for $m_1$).
+\item \emph{Stress tests} ($m = 30{,}000$). The value $K = 0.1038$ without disturbances became $0.1313$ with Gaussian dating errors $N(0, 0.05^2)$, and $0.1211$ with heterogeneous founder ages $\mathrm{Unif}(R - 0.25, R + 0.25)$. With weak hidden recording ($\psi_0 = 0.05$) it was $0.0107$, which is a change of magnitude within the model.
+\end{itemize}
+
+\subsection{The GPU Grid}
+
+To see how much information pairs carry in finite samples, we measured the signal-to-noise ratio $\mathrm{SNR}(K)$ of the separated-pair covariance over five orders of magnitude in $m\varepsilon^2$. For each cohort this is the empirical covariance $\hat K$ among the founders with $N = 1$, divided by its estimated standard error, which is the standard deviation of the centered products over these founders divided by the square root of their number. We simulated $4{,}000{,}000$ independent founders, $1{,}000{,}000$ for each $\varepsilon \in \{1.0, 0.5, 0.25, 0.1\}$, with independent seeds, the exact common curve $\phi \equiv \psi$, and a discretized conditional Markov grid with $dx = 0.005$. This took 4.43~s on a GPU. We saved $28$ cells $(m, \varepsilon)$. The cohorts are nested within each $\varepsilon$, and there is one replicate in each of the largest cells, $m = 10^6$. Table~\ref{tab:gpu} shows a representative subset, which includes all four cells with one replicate; in two of them one of the estimators had no valid root. Figure~\ref{fig:gpu} in Section~\ref{sec:numerics} shows the full grid. All moments are divided by the appropriate power of $\varepsilon$ before the inversion, so the estimates for every $\varepsilon$ have the same target. The errors are conditional medians among the valid roots, measured against the equal-rate plug-in target $0.9621$ for the fixed bands. They test the equal-rate shortcut for the recording curve. They are not estimates of $\lambda$, $\mu$, or the minimax risk.
+
+\begin{table}[!htbp]
+\centering
+\caption{Representative cells from the 4,000,000-founder GPU sparse scaling grid ($\varepsilon \in \{1.0, 0.5, 0.25, 0.1\}$, exact common curve $\phi \equiv \psi$, discretized conditional Markov grid $dx = 0.005$; errors are conditional medians among algebraically valid roots against the fixed-band plug-in target $0.9621$).}\label{tab:gpu}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$\varepsilon$ & $m$ & $m\varepsilon^2$ & Replicates & Mean $\mathrm{SNR}(K)$ & Pair Valid & Pair Med.\ Err. & Skew Valid & Skew Med.\ Err. \\
+\midrule
+$0.10$ & $1{,}000$ & $10$ & $100$ & $-0.23$ & $0.07$ & $0.686$ & $0.10$ & $28.87$ \\
+$0.10$ & $10{,}000$ & $100$ & $100$ & $0.41$ & $0.15$ & $0.506$ & $0.19$ & $14.54$ \\
+$0.25$ & $10{,}000$ & $625$ & $100$ & $0.72$ & $0.34$ & $0.523$ & $0.32$ & $4.07$ \\
+$1.00$ & $1{,}000$ & $1{,}000$ & $100$ & $0.92$ & $0.37$ & $0.533$ & $0.28$ & $2.47$ \\
+$0.10$ & $100{,}000$ & $1{,}000$ & $10$ & $1.55$ & $0.60$ & $0.522$ & $0.60$ & $9.67$ \\
+$1.00$ & $10{,}000$ & $10{,}000$ & $100$ & $3.02$ & $0.74$ & $0.309$ & $0.60$ & $1.19$ \\
+$0.10$ & $1{,}000{,}000$ & $10{,}000$ & $1$ & $4.98$ & $0.00$ & --- & $1.00$ & $2.84$ \\
+$0.50$ & $100{,}000$ & $25{,}000$ & $10$ & $5.02$ & $0.60$ & $0.252$ & $0.80$ & $0.233$ \\
+$0.25$ & $1{,}000{,}000$ & $62{,}500$ & $1$ & $7.65$ & $1.00$ & $0.333$ & $0.00$ & --- \\
+$1.00$ & $100{,}000$ & $100{,}000$ & $10$ & $9.60$ & $0.90$ & $0.087$ & $0.70$ & $0.595$ \\
+$0.50$ & $1{,}000{,}000$ & $250{,}000$ & $1$ & $15.94$ & $1.00$ & $0.091$ & $1.00$ & $0.323$ \\
+$1.00$ & $1{,}000{,}000$ & $1{,}000{,}000$ & $1$ & $30.44$ & $1.00$ & $\mathbf{0.0141}$ & $1.00$ & $0.1022$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The information in pairs grows with $m\varepsilon^2$, but cells with the same $m\varepsilon^2$ can differ considerably.
+\begin{itemize}
+\item At $m\varepsilon^2 = 1{,}000$, the mean $\mathrm{SNR}(K)$ is $1.55$ for $(\varepsilon = 0.10, m = 10^5)$ and $0.92$ for $(\varepsilon = 1.0, m = 10^3)$.
+\item At $m\varepsilon^2 = 10{,}000$, the single replicate with $(\varepsilon = 0.10, m = 10^6)$ had no valid pair root, while $74\%$ of the replicates with $(\varepsilon = 1.0, m = 10^4)$ had one.
+\end{itemize}
+The pair shortcut is also not always better than the third-moment formula: at $m\varepsilon^2 = 25{,}000$ its conditional median error is slightly larger ($0.252$ against $0.233$).
+
+We also compared the two ways to recover the ascertainment probability $a$, with $1{,}000{,}000$ founders per $\varepsilon$. For $\varepsilon = 1.0, 0.5, 0.25, 0.1$ the tail recurrence gave $0.976$, $0.889$, $0.722$, and $0.432$, where the true values are $0.979$, $0.907$, $0.757$, and $0.487$. Over this range $C - d$ shrinks from $0.430$ to $0.080$. The second-difference ratio, restricted to the anchor bands and without regularization, had a high variance. It gave the infeasible value $\hat a = 1.1253$ at $\varepsilon = 1.0$, and $0.2366$ instead of $0.7573$ at $\varepsilon = 0.25$. Regularization, or likelihood estimation over the full horizon, is therefore important in finite samples. The check over the full horizon on the CPU used a different cohort, sample size, and exposure, so it is not a controlled comparison with the separated-band draw on the GPU.
+
+\section{Data on Real Fossil Archives}\label{app:pbdb}
+
+Table~\ref{tab:pbdb} combines the study metadata of Lim et al.~\cite{Lim26} with descriptive summaries of the Paleobiology Database (PBDB). The occurrence counts and interval widths are in the numerical summary of the companion archive. We tabulated the collection and reference counts for Cetacea, Emydidae, and Palaeodictyopterida, and the lower bound of $201.4$~Ma for an outlier in Emydidae, directly from the same fixed query downloads. The raw occurrence tables are available from the public PBDB interface.
+
+\begin{table}[!htbp]
+\centering
+\caption{Descriptive compatibility audit of empirical paleobiology datasets from Lim et al.~\cite{Lim26} (\href{https://doi.org/10.5061/dryad.w6m905r4v}{doi:10.5061/dryad.w6m905r4v}) and SHA-256-pinned Paleobiology Database (PBDB) query downloads (occurrence counts and interval widths preserved in the companion JSON summary; collection/reference counts and the Emydidae $201.4$~Ma lower-bound outlier tabulated directly from the same pinned downloads).}\label{tab:pbdb}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.16\textwidth} >{\raggedright\arraybackslash}p{0.18\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedleft\arraybackslash}p{0.08\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} @{}}
+\toprule
+\textbf{Archive / Clade} & \textbf{Lim et al.~\cite{Lim26} Counts} & \textbf{PBDB Occs / Colls / Refs} & \textbf{Med.\ Width (Myr)} & \textbf{Scope \& Modeling Compatibility Notes} \\
+\midrule
+Cetacea & $72$ backbone + $22$ other living; $535$ fossil species & $6{,}299$ occs / $3{,}852$ colls / $1{,}758$ refs & $2.19$ & Single clade ($m = 1$), species-level age intervals with clade labels; Theorem~4's fixed-$N$ $C$-ambiguity applies to hypothetical data coarsened to our unplaced model, not directly to Lim et al.'s richer tree/assignment likelihood \\
+\addlinespace[4pt]
+Emydidae & $50$ backbone + $7$ other living; $21$ fossil species & $576$ occs / $431$ colls / $282$ refs & $1.81$ & Single clade ($m = 1$), molecular backbone + age intervals; includes deep indeterminate outliers (lower bound $201.4$~Ma) \\
+\addlinespace[4pt]
+Palaeodictyopterida & $0$ living (extinction-conditioned); $446$ fossil species & $651$ occs / $278$ colls / $234$ refs & $4.80$ & Outside our survival-conditioned ($N > 0$) experiment; cited strictly for comparison with Lim et al.~\cite{Lim26} \\
+\addlinespace[4pt]
+Cenozoic Mammalia (PBDB prefix, cap $15{,}000$) & --- & $15{,}000$ rows ($13{,}724$ family-assigned; $218$ families, $173$ with $\ge 2$ occs) & $4.90$ & Purely descriptive presence-selected, capped API prefix (not an unbiased sample from our conditional founder law); oldest observed occurrence midpoints by family span interquartile range (IQR) $25.0\text{--}59.2$~Ma \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+{\footnotesize
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem[And22]{And22}
+J.~Andr\'eoletti, A.~Zwaans, R.~C.~M.~Warnock, G.~Aguirre-Fern\'andez, J.~Barido-Sottani, A.~Gupta, T.~Stadler, and M.~Manceau, \href{https://doi.org/10.1093/sysbio/syac037}{\emph{The occurrence birth--death process for combined-evidence analysis in macroevolution and epidemiology}}, Systematic Biology \textbf{71} (2022), no.~6, 1440--1452.
+
+\bibitem[And25]{And25}
+J.~Andr\'eoletti, I.~Quintero, and H.~Morlon, \href{https://doi.org/10.1101/2025.08.26.672414}{\emph{The occurrence birth--death diffusion process: Unraveling diversification histories with fossils and heterogeneous rates}}, bioRxiv (2025), \href{https://doi.org/10.1101/2025.08.26.672414}{doi:10.1101/2025.08.26.672414} (HAL hal-05376845)
+
+\bibitem[BO26]{BO26}
+J.~M.~Beaulieu and B.~C.~O'Meara, \href{https://doi.org/10.64898/2026.08.13.744712}{\emph{A fossilized birth--death model for fossil records lacking sampled ancestors}}, bioRxiv (2026), \href{https://doi.org/10.64898/2026.08.13.744712}{doi:10.64898/2026.08.13.744712}
+
+\bibitem[BM18]{BM18}
+G.~E.~Budd and R.~P.~Mann, \href{https://doi.org/10.1111/evo.13593}{\emph{History is written by the victors: The effect of the push of the past on the fossil record}}, Evolution \textbf{72} (2018), no.~11, 2276--2291.
+
+\bibitem[DS26]{DS26}
+T.~Dieselhorst and T.~Stadler, \href{https://arxiv.org/abs/2604.17926}{\emph{Information on hidden birth events restores identifiability in phylodynamic inference}}, preprint (2026), \href{https://arxiv.org/abs/2604.17926}{arXiv:2604.17926}
+
+\bibitem[HHS14]{HHS14}
+T.~A.~Heath, J.~P.~Huelsenbeck, and T.~Stadler, \href{https://doi.org/10.1073/pnas.1319091111}{\emph{The fossilized birth--death process for coherent calibration of divergence-time estimates}}, Proceedings of the National Academy of Sciences \textbf{111} (2014), no.~29, E2957--E2966.
+
+\bibitem[LT22]{LT22}
+B.~Legried and J.~Terhorst, \href{https://doi.org/10.1073/pnas.2119513119}{\emph{A class of identifiable phylogenetic birth--death models}}, Proceedings of the National Academy of Sciences \textbf{119} (2022), no.~35, e2119513119.
+
+\bibitem[Lim26]{Lim26}
+W.~Lim, L.~Y.~Raskin, J.~K.~Li, J.~P.~Huelsenbeck, and R.~Nielsen, \href{https://doi.org/10.64898/2026.09.10.749957}{\emph{Estimating divergence times and diversification rates with the unresolved fossilized birth--death process}}, bioRxiv v2 (November 25, 2026), \href{https://doi.org/10.64898/2026.09.10.749957}{doi:10.64898/2026.09.10.749957} (Dryad \href{https://doi.org/10.5061/dryad.w6m905r4v}{10.5061/dryad.w6m905r4v}).
+
+\bibitem[LP20]{LP20}
+S.~Louca and M.~W.~Pennell, \href{https://doi.org/10.1038/s41586-020-2176-1}{\emph{Extant timetrees are consistent with a myriad of diversification histories}}, Nature \textbf{580} (2020), no.~7804, 502--505.
+
+\bibitem[Lou21]{Lou21}
+S.~Louca, A.~McLaughlin, A.~MacPherson, J.~B.~Joy, and M.~W.~Pennell, \href{https://doi.org/10.1093/molbev/msab149}{\emph{Fundamental identifiability limits in molecular epidemiology}}, Molecular Biology and Evolution \textbf{38} (2021), no.~9, 4010--4024.
+
+\bibitem[Mac22]{Mac22}
+A.~MacPherson, S.~Louca, A.~McLaughlin, J.~B.~Joy, and M.~W.~Pennell, \href{https://doi.org/10.1093/sysbio/syab049}{\emph{Unifying phylogenetic birth--death models in epidemiology and macroevolution}}, Systematic Biology \textbf{71} (2022), no.~1, 172--189.
+
+\bibitem[Sil14]{Sil14}
+D.~Silvestro, N.~Salamin, and J.~Schnitzler, \href{https://doi.org/10.1111/2041-210X.12263}{\emph{PyRate: A new program to estimate speciation and extinction rates from incomplete fossil data}}, Methods in Ecology and Evolution \textbf{5} (2014), no.~10, 1126--1131.
+
+\bibitem[Sta10]{Sta10}
+T.~Stadler, \href{https://doi.org/10.1016/j.jtbi.2010.09.010}{\emph{Sampling-through-time in birth--death trees}}, Journal of Theoretical Biology \textbf{267} (2010), no.~3, 396--404.
+
+\bibitem[Sta18]{Sta18}
+T.~Stadler, A.~Gavryushkina, R.~C.~M.~Warnock, A.~J.~Drummond, and T.~A.~Heath, \href{https://doi.org/10.1016/j.jtbi.2018.03.005}{\emph{The fossilized birth--death model for the analysis of stratigraphic range data under different speciation modes}}, Journal of Theoretical Biology \textbf{447} (2018), 41--55.
+
+\bibitem[SS19]{SS19}
+T.~Stadler and M.~Steel, \href{https://doi.org/10.1093/sysbio/syz039}{\emph{Swapping birth and death: Symmetries and transformations in phylodynamic models}}, Systematic Biology \textbf{68} (2019), no.~5, 852--858.
+
+\bibitem[Tru25]{Tru25}
+K.~Truman, T.~G.~Vaughan, A.~Gavryushkin, and A.~Gavryushkina, \href{https://doi.org/10.1093/sysbio/syae058}{\emph{The fossilized birth--death model is identifiable}}, Systematic Biology \textbf{74} (2025), no.~1, 112--123.
+
+\bibitem[Vau19]{Vau19}
+T.~G.~Vaughan, G.~E.~Leventhal, D.~A.~Rasmussen, A.~J.~Drummond, D.~Welch, and T.~Stadler, \href{https://doi.org/10.1093/molbev/msz106}{\emph{Estimating epidemic incidence and prevalence from genomic data}}, Molecular Biology and Evolution \textbf{36} (2019), no.~8, 1804--1816.
+
+\end{thebibliography}
+}
+\end{document}
